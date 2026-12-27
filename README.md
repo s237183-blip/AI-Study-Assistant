@@ -50,21 +50,22 @@ Hệ thống sử dụng **SQLite** với file chính **`foxpy_dulieu.db`** (kh�
 * `templates/`: Các giao diện HTML (`khung_chinh.html`, `kho_tai_lieu.html`, `xem_tai_lieu.html`, `chuc_nang.html`, `the_ghi_nho.html`, `dich_tieng_anh.html`, `dang_nhap_dang_ky.html`, `trang_gioi_thieu.html`).
 * `tai_lieu_tai_len/`: Thư mục chứa tài liệu đã tải lên.
 
-## ⚙️ Cài đặt và chạy trên Windows
+## ⚙️ Cài đặt và chạy trên Windows (dành cho giảng viên / người chấm)
 ```powershell
 git clone [https://github.com/s237183-blip/AI-Study-Assistant.git](https://github.com/s237183-blip/AI-Study-Assistant.git)
 cd AI-Study-Assistant
 py -3 -m venv venv
 .\venv\Scripts\Activate.ps1
 pip install -r thu_vien.txt
+python ung_dung.py
 ```
 
 ### 1. Tải mã nguồn
 * **Bằng Git:** Dùng khối lệnh phía trên để clone nhánh `main` về máy.
-* **Bằng file ZIP:** Trên GitHub bấm **Code** → **Download ZIP**, giải nén ra thư mục dự án (ví dụ `D:\FoxPy_TroLyHocTap`), sau đó mở PowerShell tại thư mục đó.
+* **Bằng file ZIP:** Trên GitHub bấm **Code** → **Download ZIP**, giải nén ra thư mục dự án, sau đó mở PowerShell tại thư mục đó.
 
 ### 2. Cấu hình biến môi trường
-Tạo file `cai_dat.env` ở thư mục gốc của dự án (đã có trong `.gitignore`, không đẩy lên Git):
+Tạo file `cai_dat.env` ở thư mục gốc của dự án (hoặc sao chép từ `cai_dat.env.example` nếu có; file `cai_dat.env` nằm trong `.gitignore` nên không đẩy lên Git):
 ```env
 SECRET_KEY=doi_thanh_chuoi_bi_mat_dai_va_ngau_nhien
 GEMINI_API_KEY=your_gemini_api_key_here
@@ -73,11 +74,7 @@ GEMINI_API_KEY=your_gemini_api_key_here
 * `GEMINI_API_KEY`: Tùy chọn; nếu chưa cấu hình, các chức năng quản lý tài liệu, ghi chú, bình luận và chế độ dự phòng vẫn hoạt động.
 
 ### 3. Khởi chạy và sử dụng
-File SQLite **`foxpy_dulieu.db`** đã có sẵn trong dự án nên không cần cài thêm máy chủ CSDL. Chạy:
-```powershell
-python ung_dung.py
-```
-Mở địa chỉ local hiển thị trên terminal (thường là `http://127.0.0.1:5000`), đăng ký hoặc đăng nhập và bắt đầu sử dụng.
+File SQLite **`foxpy_dulieu.db`** đã có sẵn trong dự án nên không cần cài thêm máy chủ CSDL. Sau khi chạy `python ung_dung.py`, mở địa chỉ local hiển thị trên terminal (thường là `http://127.0.0.1:5000`), đăng ký hoặc đăng nhập và bắt đầu sử dụng.
 
 ### 4. Ghi chú môi trường (nếu gặp lỗi trên máy)
 * Nếu `py -3 -m venv venv` báo thiếu launcher trên Windows, có thể thử `py -3 -m venv --copies venv` hoặc chạy trực tiếp bằng bản Python đã cài sẵn các gói trong `thu_vien.txt`.
