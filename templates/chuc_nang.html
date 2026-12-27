@@ -1,0 +1,618 @@
+{% extends "khung_chinh.html" %}
+{% block noi_dung %}
+<style>
+html, body {
+    overflow-x: hidden;
+}
+
+.fp-ai {
+    --ink: #141118;
+    --muted: #5a5263;
+    --line: rgba(20, 17, 24, 0.11);
+    --rose: #e11d48;
+    --rose-deep: #be123c;
+    --rose-soft: #fff1f2;
+    --teal: #0d9488;
+    --teal-soft: #f0fdfa;
+    --ok-bg: #ecfdf5;
+    --ok-bd: #10b981;
+    --ok-tx: #065f46;
+    --bad-bg: #fff1f2;
+    --bad-bd: #f43f5e;
+    --bad-tx: #9f1239;
+    --panel: rgba(255, 255, 255, 0.95);
+
+    position: relative;
+    width: 100vw;
+    max-width: 100vw;
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+    min-height: calc(100vh - 130px);
+    padding: 36px 20px 84px;
+    box-sizing: border-box;
+    background:
+        radial-gradient(920px 440px at 92% 3%, rgba(251, 113, 133, 0.22), transparent 62%),
+        radial-gradient(760px 420px at 8% 36%, rgba(13, 148, 136, 0.13), transparent 60%),
+        linear-gradient(180deg, #fff9f9 0%, #ffffff 44%, #f8fafc 100%);
+    color: var(--ink);
+}
+
+.fp-ai-wrap { max-width: 1140px; margin: 0 auto; }
+
+.fp-ai-hero {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+    gap: 18px; padding: 26px 30px; border-radius: 26px; border: 1px solid var(--line);
+    background: linear-gradient(135deg, rgba(255, 241, 242, 0.92) 0%, rgba(255, 255, 255, 0.96) 58%, rgba(240, 253, 250, 0.72) 100%);
+    box-shadow: 0 20px 48px rgba(20, 17, 24, 0.05); margin-bottom: 18px;
+}
+
+.fp-ai-kicker {
+    font-size: 0.76rem; font-weight: 800; letter-spacing: 0.09em;
+    text-transform: uppercase; color: var(--rose-deep); margin-bottom: 6px;
+}
+
+.fp-ai-hero h1 { margin: 0 0 6px; font-size: clamp(1.75rem, 3.4vw, 2.5rem); font-weight: 800; letter-spacing: -0.03em; }
+.fp-ai-hero p { margin: 0; color: var(--muted); font-size: 0.94rem; }
+
+.fp-ai-toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 14px 16px; border-radius: 20px; border: 1px solid var(--line);
+    background: var(--panel); margin-bottom: 18px;
+}
+
+.fp-doc-picker {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    flex: 1 1 320px;
+}
+
+.fp-doc-select {
+    flex: 1 1 220px; min-width: 190px; padding: 10px 14px; border-radius: 999px;
+    border: 1px solid var(--line); background: #fff; font-size: 0.9rem; color: var(--ink);
+}
+
+.fp-btn-rose {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 10px 18px; border-radius: 999px; border: none;
+    background: linear-gradient(125deg, #9f1239 0%, #e11d48 100%) !important;
+    color: #fff !important; font-size: 0.86rem; font-weight: 700; cursor: pointer;
+    text-decoration: none;
+}
+
+.fp-btn-teal {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 10px 18px; border-radius: 999px; border: none;
+    background: linear-gradient(125deg, #0f766e 0%, #0d9488 100%) !important;
+    color: #fff !important; font-size: 0.86rem; font-weight: 700; cursor: pointer;
+    text-decoration: none;
+}
+
+.fp-btn-ghost {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: #fff;
+    color: var(--ink); font-size: 0.82rem; font-weight: 700; cursor: pointer;
+    text-decoration: none;
+}
+
+.fp-mode-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.fp-mode-tab {
+    padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line);
+    background: #fff; color: var(--ink); font-size: 0.84rem; font-weight: 700; text-decoration: none;
+}
+.fp-mode-tab.is-active { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+.fp-upload-card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 22px;
+    padding: 18px 20px; margin-bottom: 20px;
+    box-shadow: 0 10px 26px rgba(20, 17, 24, 0.04);
+}
+.fp-upload-grid {
+    display: grid; grid-template-columns: minmax(210px, 1.2fr) repeat(3, minmax(140px, 1fr)) auto;
+    gap: 10px; align-items: end;
+}
+@media (max-width: 980px) { .fp-upload-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 580px) { .fp-upload-grid { grid-template-columns: 1fr; } }
+
+.fp-field label { display: block; font-size: 0.78rem; font-weight: 700; margin-bottom: 5px; color: var(--muted); }
+.fp-field input[type="text"],
+.fp-field input[type="file"] {
+    width: 100%; box-sizing: border-box; padding: 9px 12px; border-radius: 12px;
+    border: 1px solid var(--line); background: #fff; font-size: 0.88rem; color: var(--ink);
+}
+
+.fp-ai-grid {
+    display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(290px, 1fr);
+    gap: 18px; align-items: start;
+}
+@media (max-width: 900px) { .fp-ai-grid { grid-template-columns: 1fr; } }
+
+.fp-box {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 22px;
+    padding: 22px; box-shadow: 0 12px 30px rgba(20, 17, 24, 0.04);
+}
+
+.fp-empty-doc {
+    text-align: center; padding: 34px 18px; border-radius: 18px;
+    border: 1px dashed rgba(20, 17, 24, 0.16); background: #fafafa;
+}
+
+.fp-chat-log {
+    max-height: 390px; overflow-y: auto; display: flex; flex-direction: column;
+    gap: 10px; margin-bottom: 12px; padding-right: 4px;
+}
+.fp-msg { padding: 11px 14px; border-radius: 16px; font-size: 0.9rem; line-height: 1.5; white-space: pre-wrap; }
+.fp-msg.user { background: var(--rose-soft); border: 1px solid rgba(225, 29, 72, 0.18); align-self: flex-end; max-width: 85%; }
+.fp-msg.bot { background: #f8fafc; border: 1px solid var(--line); align-self: flex-start; max-width: 100%; }
+
+.fp-chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.fp-suggest-chip {
+    padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line);
+    background: #fff; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+}
+
+/* Scrollable Quiz Frame */
+.fp-quiz-frame {
+    max-height: 540px;
+    overflow-y: auto;
+    padding: 0 6px 6px 0;
+    border-radius: 18px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(20, 17, 24, 0.25) transparent;
+}
+.fp-quiz-frame::-webkit-scrollbar { width: 7px; }
+.fp-quiz-frame::-webkit-scrollbar-thumb { background: rgba(20, 17, 24, 0.22); border-radius: 999px; }
+
+.fp-quiz-summary {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 11px 15px; border-radius: 15px;
+    background: rgba(248, 250, 252, 0.96);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--line); margin-bottom: 12px;
+}
+.fp-quiz-score { font-weight: 800; font-size: 0.92rem; color: var(--ink); }
+.fp-quiz-card {
+    border: 1px solid var(--line); border-radius: 16px; padding: 15px 16px;
+    background: #fff; margin-bottom: 10px;
+}
+.fp-quiz-q { font-weight: 800; font-size: 0.96rem; margin-bottom: 10px; line-height: 1.45; }
+.fp-quiz-opts { display: grid; grid-template-columns: 1fr; gap: 7px; }
+.fp-opt-btn {
+    display: flex; align-items: flex-start; gap: 10px; width: 100%; text-align: left;
+    padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line);
+    background: #fff; color: var(--ink); font-size: 0.89rem; line-height: 1.4;
+    cursor: pointer; transition: all 0.14s ease;
+}
+.fp-opt-btn:hover:not(:disabled) { border-color: rgba(20, 17, 24, 0.28); background: #fafafa; }
+.fp-opt-key {
+    flex: 0 0 23px; height: 23px; border-radius: 999px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #f1f5f9; font-weight: 800; font-size: 0.76rem;
+}
+.fp-opt-btn.is-correct { background: var(--ok-bg); border-color: var(--ok-bd); color: var(--ok-tx); }
+.fp-opt-btn.is-correct .fp-opt-key { background: var(--ok-bd); color: #fff; }
+.fp-opt-btn.is-wrong { background: var(--bad-bg); border-color: var(--bad-bd); color: var(--bad-tx); }
+.fp-opt-btn.is-wrong .fp-opt-key { background: var(--bad-bd); color: #fff; }
+
+.fp-quiz-fb {
+    margin-top: 9px; padding: 9px 12px; border-radius: 12px;
+    font-size: 0.85rem; line-height: 1.45; display: none;
+}
+.fp-quiz-fb.ok { display: block; background: var(--ok-bg); color: var(--ok-tx); border: 1px solid rgba(16, 185, 129, 0.35); }
+.fp-quiz-fb.bad { display: block; background: var(--bad-bg); color: var(--bad-tx); border: 1px solid rgba(244, 63, 94, 0.35); }
+
+/* Scrollable Flashcard Frame */
+.fp-fc-frame {
+    max-height: 520px;
+    overflow-y: auto;
+    padding-right: 6px;
+}
+.fp-fc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.fp-fc-card {
+    border: 1px solid var(--line); border-radius: 16px; padding: 16px;
+    background: #fff; cursor: pointer; min-height: 128px;
+    display: flex; flex-direction: column; justify-content: space-between;
+}
+.fp-fc-tag { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: var(--rose-deep); margin-bottom: 6px; }
+.fp-fc-text { font-size: 0.91rem; line-height: 1.45; font-weight: 600; }
+.fp-fc-hint { font-size: 0.75rem; color: var(--muted); margin-top: 10px; }
+</style>
+
+<div class="fp-ai">
+    <div class="fp-ai-wrap">
+        <section class="fp-ai-hero">
+            <div>
+                <div class="fp-ai-kicker">FoxPy AI Studio</div>
+                <h1>{{ tieu_de or "Không gian học tập FoxPy AI" }}</h1>
+                <p>Tải tài liệu của bạn lên trực tiếp để tóm tắt, hỏi đáp, làm trắc nghiệm, tạo thẻ ghi nhớ và dịch tiếng Anh.</p>
+            </div>
+        </section>
+
+        <section class="fp-upload-card">
+            <div style="font-size:0.86rem;font-weight:800;margin-bottom:10px">
+                Tải tài liệu cần học từ máy lên
+            </div>
+            <form method="post" action="{{ url_for('tai_len_trong_hoc_tap_ai') }}" enctype="multipart/form-data" class="fp-upload-grid">
+                <input type="hidden" name="che_do" value="{{ che_do }}">
+                <div class="fp-field">
+                    <label for="ai_tep">Tệp (PDF, DOCX, TXT)</label>
+                    <input id="ai_tep" type="file" name="tep_tai_lieu" accept=".pdf,.docx,.txt" required>
+                </div>
+                <div class="fp-field">
+                    <label for="ai_tieu_de">Tiêu đề (tùy chọn)</label>
+                    <input id="ai_tieu_de" type="text" name="tieu_de" placeholder="Tự lấy tên tệp nếu trống">
+                </div>
+                <div class="fp-field">
+                    <label for="ai_mon_hoc">Môn học</label>
+                    <input id="ai_mon_hoc" type="text" name="mon_hoc" placeholder="VD: Lập trình Python">
+                </div>
+                <div class="fp-field">
+                    <label for="ai_ghi_chu">Ghi chú</label>
+                    <input id="ai_ghi_chu" type="text" name="ghi_chu" maxlength="500" placeholder="VD: Chương ôn tập...">
+                </div>
+                <button type="submit" class="fp-btn-rose">Tải lên &amp; học</button>
+            </form>
+        </section>
+
+        <section class="fp-ai-toolbar">
+            <form method="get" action="{{ url_for('trang_the_ghi_nho') if che_do == 'the_ghi_nho' else (url_for('trang_dich_tieng_anh') if che_do == 'dich_anh' else url_for('trang_hoc_tap_ai')) }}" class="fp-doc-picker">
+                {% if che_do not in ('the_ghi_nho', 'dich_anh') %}
+                    <input type="hidden" name="che_do" value="{{ che_do }}">
+                {% endif %}
+                <select name="tai_lieu" class="fp-doc-select" onchange="this.form.submit()">
+                    <option value="">-- Hoặc chọn tài liệu đã tải --</option>
+                    {% for item in ds %}
+                        <option value="{{ item.id }}" {% if tl and tl.id == item.id %}selected{% endif %}>
+                            {{ item.tieu_de }}{% if item.mon_hoc %} ({{ item.mon_hoc }}){% endif %}
+                        </option>
+                    {% endfor %}
+                </select>
+            </form>
+
+            {% if che_do not in ('the_ghi_nho', 'dich_anh') %}
+                <div class="fp-mode-tabs">
+                    <a href="{{ url_for('trang_hoc_tap_ai', che_do='tom_tat', tai_lieu=tl.id if tl else None) }}" class="fp-mode-tab {% if che_do == 'tom_tat' %}is-active{% endif %}">Tóm tắt</a>
+                    <a href="{{ url_for('trang_hoc_tap_ai', che_do='hoi_dap', tai_lieu=tl.id if tl else None) }}" class="fp-mode-tab {% if che_do == 'hoi_dap' %}is-active{% endif %}">Hỏi đáp</a>
+                    <a href="{{ url_for('trang_hoc_tap_ai', che_do='trac_nghiem', tai_lieu=tl.id if tl else None) }}" class="fp-mode-tab {% if che_do == 'trac_nghiem' %}is-active{% endif %}">Trắc nghiệm</a>
+                </div>
+            {% endif %}
+        </section>
+
+        <div class="fp-ai-grid">
+            <section class="fp-box">
+                {% if not tl and che_do != 'dich_anh' %}
+                    <div class="fp-empty-doc">
+                        <div style="font-size:1.08rem;font-weight:800;margin-bottom:6px">Chưa có tài liệu nào được tải lên</div>
+                        <div style="color:var(--muted);font-size:0.9rem">
+                            Hãy chọn tệp ở khung <b>Tải tài liệu cần học từ máy lên</b> ở trên để bắt đầu.
+                        </div>
+                    </div>
+                {% elif che_do == 'tom_tat' %}
+                    <h2 style="margin:0 0 12px;font-size:1.2rem;font-weight:800">Tóm tắt nội dung</h2>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+                        <select id="cheDoTomTat" class="fp-doc-select" style="max-width:210px">
+                            <option value="ngan_gon">Ngắn gọn</option>
+                            <option value="chi_tiet">Chi tiết</option>
+                            <option value="gach_dau_dong">Gạch đầu dòng</option>
+                        </select>
+                        <button type="button" class="fp-btn-teal" onclick="chayTomTat()">Tạo tóm tắt</button>
+                    </div>
+                    <div id="ketQuaTomTat" class="fp-msg bot" style="max-height:460px;overflow-y:auto">{{ tl.ban_tom_tat or 'Bấm "Tạo tóm tắt" để AI đọc tài liệu này.' }}</div>
+
+                {% elif che_do == 'hoi_dap' %}
+                    <h2 style="margin:0 0 12px;font-size:1.2rem;font-weight:800">Hỏi đáp theo tài liệu</h2>
+                    <div id="chatLog" class="fp-chat-log">
+                        {% for m in lich_su_chat %}
+                            <div class="fp-msg {{ m.vai_tro }}">{{ m.noi_dung }}</div>
+                        {% else %}
+                            <div class="fp-msg bot">Hãy đặt câu hỏi bám sát nội dung <b>{{ tl.tieu_de }}</b>.</div>
+                        {% endfor %}
+                    </div>
+                    <form onsubmit="guiCauHoi(event)" style="display:flex;gap:8px">
+                        <input id="cauHoiInput" type="text" class="fp-doc-select" placeholder="Nhập câu hỏi về tài liệu..." required>
+                        <button type="submit" class="fp-btn-teal">Gửi</button>
+                    </form>
+
+                {% elif che_do == 'trac_nghiem' %}
+                    <h2 style="margin:0 0 12px;font-size:1.2rem;font-weight:800">Tạo trắc nghiệm</h2>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+                        <input id="soCau" type="number" min="1" max="20" value="5" class="fp-doc-select" style="max-width:95px">
+                        <select id="doKho" class="fp-doc-select" style="max-width:170px">
+                            <option value="dễ">Dễ</option>
+                            <option value="trung bình" selected>Trung bình</option>
+                            <option value="khó">Khó</option>
+                        </select>
+                        <button type="button" class="fp-btn-teal" onclick="taoTracNghiem()">Tạo đề</button>
+                    </div>
+                    <div id="ketQuaTracNghiem"></div>
+
+                {% elif che_do == 'the_ghi_nho' %}
+                    <h2 style="margin:0 0 12px;font-size:1.2rem;font-weight:800">Thẻ ghi nhớ (Flashcards)</h2>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+                        <input id="soThe" type="number" min="1" max="30" value="6" class="fp-doc-select" style="max-width:95px">
+                        <button type="button" class="fp-btn-teal" onclick="taoTheGhiNho()">Tạo thẻ</button>
+                    </div>
+                    <div id="ketQuaTheGhiNho"></div>
+
+                {% elif che_do == 'dich_anh' %}
+                    <h2 style="margin:0 0 12px;font-size:1.2rem;font-weight:800">Dịch tiếng Anh</h2>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+                        <select id="huongDich" class="fp-doc-select" style="max-width:210px">
+                            <option value="vi_en">Việt → Anh</option>
+                            <option value="en_vi">Anh → Việt</option>
+                        </select>
+                        <button type="button" class="fp-btn-teal" onclick="chayDichAnh()">Dịch ngay</button>
+                    </div>
+                    <textarea id="vanBanDich" rows="5" class="fp-doc-select" style="border-radius:14px;width:100%;margin-bottom:10px" placeholder="Nhập đoạn văn hoặc để trống nếu muốn dịch tài liệu đang chọn..."></textarea>
+                    <div id="ketQuaDich" class="fp-msg bot" style="max-height:360px;overflow-y:auto">Kết quả dịch sẽ hiển thị tại đây.</div>
+                {% endif %}
+            </section>
+
+            <aside class="fp-box">
+                <div class="fp-ai-kicker">Ngữ cảnh hiện tại</div>
+                {% if tl %}
+                    <h3 style="margin:0 0 6px;font-size:1.08rem;font-weight:800">{{ tl.tieu_de }}</h3>
+                    <div style="color:var(--muted);font-size:0.86rem;margin-bottom:10px">
+                        {{ tl.mon_hoc or 'Chưa phân môn' }} · {{ tl.ten_file_goc }}
+                    </div>
+                    {% if tl.ghi_chu %}
+                        <div class="fp-msg bot" style="margin-bottom:10px"><b>Ghi chú:</b> {{ tl.ghi_chu }}</div>
+                    {% endif %}
+                    <a href="{{ url_for('xem_tai_lieu', tai_lieu_id=tl.id) }}" class="fp-btn-ghost">Xem tệp gốc</a>
+                {% else %}
+                    <h3 style="margin:0 0 6px;font-size:1.08rem;font-weight:800">Gợi ý bắt đầu</h3>
+                    <p style="color:var(--muted);font-size:0.88rem;margin:0">
+                        Tải 1 tài liệu ở khung phía trên để AI bám sát ngữ cảnh khi làm việc.
+                    </p>
+                {% endif %}
+
+                <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)">
+                    <div style="font-size:0.86rem;font-weight:800;margin-bottom:6px">Câu hỏi gợi ý</div>
+                    <div class="fp-chip-row">
+                        <button type="button" class="fp-suggest-chip" onclick="dienGoiY('Tóm tắt 3 ý quan trọng nhất của tài liệu này.')">3 ý quan trọng</button>
+                        <button type="button" class="fp-suggest-chip" onclick="dienGoiY('Liệt kê các khái niệm dễ ra thi.')">Khái niệm dễ thi</button>
+                        <button type="button" class="fp-suggest-chip" onclick="dienGoiY('Cho ví dụ thực tế áp dụng nội dung này.')">Ví dụ thực tế</button>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+</div>
+
+<script>
+const TL_ID = {{ tl.id if tl else 'null' }};
+let QUIZ_DATA = [];
+let QUIZ_PICKS = {};
+
+function escHtml(str) {
+    return String(str ?? '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[s]));
+}
+
+function dienGoiY(text) {
+    const inp = document.getElementById('cauHoiInput');
+    if (inp) { inp.value = text; inp.focus(); }
+}
+
+async function chayTomTat() {
+    if (!TL_ID) return;
+    const el = document.getElementById('ketQuaTomTat');
+    el.textContent = 'Đang tóm tắt...';
+    const res = await fetch(`/api/tom-tat/${TL_ID}`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ che_do: document.getElementById('cheDoTomTat').value })
+    });
+    const data = await res.json();
+    el.textContent = data.tom_tat || data.loi || 'Có lỗi xảy ra.';
+}
+
+async function guiCauHoi(e) {
+    e.preventDefault();
+    if (!TL_ID) return;
+    const inp = document.getElementById('cauHoiInput');
+    const log = document.getElementById('chatLog');
+    const q = inp.value.trim();
+    if (!q) return;
+    log.insertAdjacentHTML('beforeend', `<div class="fp-msg user">${escHtml(q)}</div>`);
+    inp.value = '';
+    const res = await fetch(`/api/chat/${TL_ID}`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ cau_hoi: q })
+    });
+    const data = await res.json();
+    log.insertAdjacentHTML('beforeend', `<div class="fp-msg bot">${escHtml(data.tra_loi || data.loi || 'Có lỗi xảy ra.')}</div>`);
+    log.scrollTop = log.scrollHeight;
+}
+
+function tinhDiemQuiz() {
+    let dung = 0, daLam = 0;
+    QUIZ_DATA.forEach((q, idx) => {
+        const pick = QUIZ_PICKS[idx];
+        const dapAn = String(q.dap_an || '').trim().toUpperCase();
+        if (pick) {
+            daLam++;
+            if (pick === dapAn) dung++;
+        }
+    });
+    return { dung, daLam, tong: QUIZ_DATA.length };
+}
+
+function renderQuiz() {
+    const el = document.getElementById('ketQuaTracNghiem');
+    if (!Array.isArray(QUIZ_DATA) || !QUIZ_DATA.length) {
+        el.innerHTML = '<div class="fp-msg bot">Không có câu hỏi hợp lệ.</div>';
+        return;
+    }
+
+    const prevFrame = el.querySelector('.fp-quiz-frame');
+    const prevScroll = prevFrame ? prevFrame.scrollTop : 0;
+
+    const { dung, daLam, tong } = tinhDiemQuiz();
+    let cardsHtml = '';
+
+    QUIZ_DATA.forEach((q, idx) => {
+        const opts = q.lua_chon || {};
+        const dapAn = String(q.dap_an || '').trim().toUpperCase();
+        const pick = QUIZ_PICKS[idx] || '';
+        const daCham = Boolean(pick);
+
+        let optsHtml = '';
+        ['A', 'B', 'C', 'D'].forEach(key => {
+            if (!(key in opts)) return;
+            let cls = 'fp-opt-btn';
+            if (daCham) {
+                if (key === dapAn) cls += ' is-correct';
+                else if (key === pick) cls += ' is-wrong';
+            }
+            optsHtml += `
+                <button type="button" class="${cls}" onclick="chonDapAnQuiz(${idx}, '${key}')">
+                    <span class="fp-opt-key">${key}</span>
+                    <span>${escHtml(opts[key])}</span>
+                </button>
+            `;
+        });
+
+        let fbHtml = `<div class="fp-quiz-fb"></div>`;
+        if (daCham) {
+            const isOk = pick === dapAn;
+            fbHtml = `
+                <div class="fp-quiz-fb ${isOk ? 'ok' : 'bad'}">
+                    <b>${isOk ? 'Chính xác!' : `Chưa đúng — đáp án đúng là ${dapAn}.`}</b>
+                    ${q.giai_thich ? `<div style="margin-top:4px">${escHtml(q.giai_thich)}</div>` : ''}
+                </div>
+            `;
+        }
+
+        cardsHtml += `
+            <div class="fp-quiz-card">
+                <div class="fp-quiz-q">Câu ${idx + 1}. ${escHtml(q.cau_hoi || '')}</div>
+                <div class="fp-quiz-opts">${optsHtml}</div>
+                ${fbHtml}
+            </div>
+        `;
+    });
+
+    el.innerHTML = `
+        <div class="fp-quiz-frame">
+            <div class="fp-quiz-summary">
+                <div class="fp-quiz-score">Đã làm: ${daLam}/${tong} · Đúng: ${dung}/${tong}</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <button type="button" class="fp-btn-ghost" onclick="chamTatCaQuiz()">Chấm toàn bộ</button>
+                    <button type="button" class="fp-btn-ghost" onclick="lamLaiQuiz()">Làm lại</button>
+                </div>
+            </div>
+            ${cardsHtml}
+        </div>
+    `;
+
+    const nextFrame = el.querySelector('.fp-quiz-frame');
+    if (nextFrame) nextFrame.scrollTop = prevScroll;
+}
+
+function chonDapAnQuiz(idx, key) {
+    QUIZ_PICKS[idx] = key;
+    renderQuiz();
+}
+
+function chamTatCaQuiz() {
+    QUIZ_DATA.forEach((q, idx) => {
+        if (!QUIZ_PICKS[idx]) {
+            QUIZ_PICKS[idx] = String(q.dap_an || '').trim().toUpperCase() || '__SKIP__';
+        }
+    });
+    renderQuiz();
+}
+
+function lamLaiQuiz() {
+    QUIZ_PICKS = {};
+    renderQuiz();
+}
+
+async function taoTracNghiem() {
+    if (!TL_ID) return;
+    const el = document.getElementById('ketQuaTracNghiem');
+    el.innerHTML = '<div class="fp-msg bot">Đang tạo đề trắc nghiệm...</div>';
+    const res = await fetch(`/api/tao-trac-nghiem/${TL_ID}`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            so_cau: Number(document.getElementById('soCau').value || 5),
+            do_kho: document.getElementById('doKho').value
+        })
+    });
+    const data = await res.json();
+    if (data.loi) {
+        el.innerHTML = `<div class="fp-msg bot">${escHtml(data.loi)}</div>`;
+        return;
+    }
+    QUIZ_DATA = Array.isArray(data.cau_hoi) ? data.cau_hoi : [];
+    QUIZ_PICKS = {};
+    renderQuiz();
+}
+
+async function taoTheGhiNho() {
+    if (!TL_ID) return;
+    const el = document.getElementById('ketQuaTheGhiNho');
+    el.innerHTML = '<div class="fp-msg bot">Đang tạo thẻ ghi nhớ...</div>';
+    const res = await fetch(`/api/the-ghi-nho/${TL_ID}`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ so_the: Number(document.getElementById('soThe').value || 6) })
+    });
+    const data = await res.json();
+    if (data.loi) {
+        el.innerHTML = `<div class="fp-msg bot">${escHtml(data.loi)}</div>`;
+        return;
+    }
+    const ds = Array.isArray(data.the_ghi_nho) ? data.the_ghi_nho : [];
+    if (!ds.length) {
+        el.innerHTML = '<div class="fp-msg bot">Không tạo được thẻ ghi nhớ.</div>';
+        return;
+    }
+    el.innerHTML = `<div class="fp-fc-frame"><div class="fp-fc-grid">` + ds.map((c, i) => `
+        <div class="fp-fc-card" data-flipped="0" onclick="latThe(this, ${i})" data-front="${escHtml(c.mat_truoc || '')}" data-back="${escHtml(c.mat_sau || '')}">
+            <div>
+                <div class="fp-fc-tag">Thẻ ${i + 1} · Mặt trước</div>
+                <div class="fp-fc-text">${escHtml(c.mat_truoc || '')}</div>
+            </div>
+            <div class="fp-fc-hint">Bấm để lật đáp án</div>
+        </div>
+    `).join('') + `</div></div>`;
+}
+
+function latThe(card, idx) {
+    const flipped = card.dataset.flipped === '1';
+    const tag = card.querySelector('.fp-fc-tag');
+    const txt = card.querySelector('.fp-fc-text');
+    if (!flipped) {
+        card.dataset.flipped = '1';
+        tag.textContent = `Thẻ ${idx + 1} · Mặt sau`;
+        txt.textContent = card.dataset.back;
+    } else {
+        card.dataset.flipped = '0';
+        tag.textContent = `Thẻ ${idx + 1} · Mặt trước`;
+        txt.textContent = card.dataset.front;
+    }
+}
+
+async function chayDichAnh() {
+    const el = document.getElementById('ketQuaDich');
+    el.textContent = 'Đang dịch...';
+    const res = await fetch('/api/dich-anh', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            huong: document.getElementById('huongDich').value,
+            van_ban: document.getElementById('vanBanDich').value,
+            tai_lieu_id: TL_ID
+        })
+    });
+    const data = await res.json();
+    el.textContent = data.ban_dich || data.loi || 'Có lỗi xảy ra.';
+}
+</script>
+{% endblock %}

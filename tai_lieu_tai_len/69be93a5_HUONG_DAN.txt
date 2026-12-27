@@ -1,0 +1,10 @@
+BOOM VIỆT — bản cho Windows 10/11 (64-bit)
+
+1. Giải nén cả thư mục này ra một chỗ (ví dụ Desktop). Giữ các file .dll và boom.dat cùng thư mục với BoomViet.exe.
+2. Mở BoomViet.exe. Đăng nhập bằng tài khoản boomviet.com (dùng chung với bản web), hoặc Chơi khách.
+3. F11 hoặc Alt+Enter: bật/tắt toàn màn hình.
+
+Phím: mũi tên = di chuyển · Space = đặt bóng nước · Ctrl = dùng vật phẩm · Alt = đổi vật phẩm · 1–6 = dùng ngay · Enter = chat (trong trận: Enter mở ô chat, Esc đóng).
+Luyện tập = phòng riêng với 3 máy. Cửa hàng (SIÊU THỊ), Cá nhân, Nhiệm vụ: ở thanh menu dưới.
+
+Nếu Windows SmartScreen cảnh báo "ứng dụng không xác định": bấm "Thông tin thêm" → "Vẫn chạy".

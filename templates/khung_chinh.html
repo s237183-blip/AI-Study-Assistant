@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoxPy - Trợ Lý Học Tập Thông Minh</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #ffffff;
+            color: #141118;
+        }
+        .fp-navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: #363636;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 12px 28px;
+        }
+        .fp-nav-inner {
+            max-width: 1240px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .fp-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: #ffffff;
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+        .fp-brand-logo {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #e11d48;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            color: #fff;
+        }
+        .fp-nav-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            padding: 5px 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+        .fp-nav-link {
+            padding: 7px 14px;
+            border-radius: 999px;
+            text-decoration: none;
+            color: rgba(255, 255, 255, 0.88);
+            font-size: 0.86rem;
+            font-weight: 700;
+            transition: all 0.18s ease;
+        }
+        .fp-nav-link:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.14);
+        }
+        .fp-nav-link.is-active {
+            background: #ffffff;
+            color: #141118;
+        }
+        .fp-nav-link.cta {
+            background: linear-gradient(125deg, #be123c 0%, #e11d48 100%);
+            color: #ffffff;
+        }
+        .fp-user-menu {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+        }
+        .fp-avatar-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(255, 255, 255, 0.45);
+            background: linear-gradient(135deg, #be123c, #f43f5e);
+            color: #fff;
+            font-weight: 800;
+            font-size: 0.86rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .fp-user-dropdown {
+            position: absolute;
+            right: 0;
+            top: calc(100% + 10px);
+            min-width: 210px;
+            background: #ffffff;
+            border: 1px solid rgba(20, 17, 24, 0.12);
+            border-radius: 16px;
+            padding: 10px;
+            box-shadow: 0 18px 40px rgba(20, 17, 24, 0.18);
+            display: none;
+            z-index: 1200;
+        }
+        .fp-user-dropdown.is-open {
+            display: block;
+        }
+        .fp-user-info {
+            padding: 8px 10px;
+            border-bottom: 1px solid rgba(20, 17, 24, 0.08);
+            margin-bottom: 6px;
+            font-size: 0.84rem;
+        }
+        .fp-drop-item {
+            display: block;
+            padding: 8px 10px;
+            border-radius: 10px;
+            text-decoration: none;
+            color: #be123c;
+            font-size: 0.84rem;
+            font-weight: 700;
+        }
+        .fp-drop-item:hover {
+            background: #fff1f2;
+        }
+        .fp-flash-wrap {
+            max-width: 1140px;
+            margin: 14px auto 0;
+            padding: 0 20px;
+            position: relative;
+            z-index: 50;
+        }
+        .fp-flash {
+            padding: 11px 16px;
+            border-radius: 14px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            background: #fff1f2;
+            border: 1px solid rgba(225, 29, 72, 0.25);
+            color: #9f1239;
+        }
+        .fp-flash.success {
+            background: #f0fdfa;
+            border-color: rgba(13, 148, 136, 0.28);
+            color: #0f766e;
+        }
+        .fp-flash.warning {
+            background: #fffbeb;
+            border-color: rgba(217, 119, 6, 0.28);
+            color: #92400e;
+        }
+        .fp-main {
+            width: 100%;
+            margin: 0;
+            padding: 0;
+        }
+        .fp-footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 0.82rem;
+            color: #6b6475;
+            border-top: 1px solid rgba(20, 17, 24, 0.08);
+            background: #ffffff;
+        }
+    </style>
+</head>
+<body>
+    {% set ep = request.endpoint or '' %}
+    <header class="fp-navbar">
+        <div class="fp-nav-inner">
+            <a href="{{ url_for('trang_gioi_thieu') }}" class="fp-brand">
+                <img src="{{ url_for('static', filename='logo.png') }}" alt="FoxPy" class="fp-brand-logo" onerror="this.style.display='none'">
+                <span>FoxPy</span>
+            </a>
+
+            <nav class="fp-nav-pill">
+                {% if not session.get('user_id') %}
+                    <a href="{{ url_for('trang_gioi_thieu') }}" class="fp-nav-link {% if ep == 'trang_gioi_thieu' %}is-active{% endif %}">Giới thiệu</a>
+                {% endif %}
+
+                <a href="{{ url_for('kho_tai_lieu') }}" class="fp-nav-link {% if ep in ('kho_tai_lieu', 'xem_tai_lieu') %}is-active{% endif %}">Kho tài liệu</a>
+
+                <a href="{{ url_for('trang_hoc_tap_ai') }}" class="fp-nav-link {% if ep in ('trang_hoc_tap_ai', 'trang_tom_tat', 'trang_hoi_dap', 'trang_trac_nghiem') %}is-active{% endif %}">Học tập AI</a>
+
+                <a href="{{ url_for('trang_the_ghi_nho') }}" class="fp-nav-link {% if ep == 'trang_the_ghi_nho' %}is-active{% endif %}">Thẻ ghi nhớ</a>
+
+                <a href="{{ url_for('trang_dich_tieng_anh') }}" class="fp-nav-link {% if ep == 'trang_dich_tieng_anh' %}is-active{% endif %}">Dịch tiếng Anh</a>
+
+                {% if session.get('user_id') %}
+                    <div class="fp-user-menu">
+                        <button type="button" class="fp-avatar-btn" onclick="batTatMenuUser(event)" title="{{ session.get('ho_ten', 'Tài khoản') }}">
+                            {{ (session.get('ho_ten') or 'U')[0]|upper }}
+                        </button>
+                        <div id="fpUserDrop" class="fp-user-dropdown">
+                            <div class="fp-user-info">
+                                <div style="font-weight:800;color:#141118">{{ session.get('ho_ten') }}</div>
+                                <div style="color:#6b6475;font-size:0.78rem">Đã đăng {{ so_tai_lieu_da_dang }} tài liệu</div>
+                            </div>
+                            <a href="{{ url_for('dang_xuat') }}" class="fp-drop-item">Đăng xuất</a>
+                        </div>
+                    </div>
+                {% else %}
+                    <a href="{{ url_for('tai_khoan') }}" class="fp-nav-link cta">Đăng nhập / Đăng ký</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="fp-flash-wrap">
+                {% for cat, msg in messages %}
+                    <div class="fp-flash {{ cat }}">{{ msg }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <main class="fp-main">
+        {% block noi_dung %}{% endblock %}
+    </main>
+
+    <footer class="fp-footer">
+        © 2026 FoxPy - Hệ thống Web Trợ Lý Học Tập thông minh
+    </footer>
+
+    <script>
+        function batTatMenuUser(e) {
+            e.stopPropagation();
+            const el = document.getElementById('fpUserDrop');
+            if (el) el.classList.toggle('is-open');
+        }
+        document.addEventListener('click', () => {
+            const el = document.getElementById('fpUserDrop');
+            if (el) el.classList.remove('is-open');
+        });
+    </script>
+</body>
+</html>

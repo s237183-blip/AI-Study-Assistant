@@ -1,0 +1,127 @@
+{% extends "khung_chinh.html" %}
+{% block noi_dung %}
+{% set ten_goc = (tl.ten_file_goc or '') %}
+{% set ext = (ten_goc.rsplit('.', 1)[-1]|lower) if '.' in ten_goc else '' %}
+<style>
+.fp-view {
+    --ink: #141118;
+    --muted: #5a5263;
+    --line: rgba(20, 17, 24, 0.11);
+    --teal: #0d9488;
+    --teal-soft: #f0fdfa;
+
+    min-height: calc(100vh - 130px);
+    padding: 32px 20px 72px;
+    background:
+        radial-gradient(880px 420px at 92% 4%, rgba(251, 113, 133, 0.18), transparent 62%),
+        radial-gradient(740px 420px at 8% 35%, rgba(13, 148, 136, 0.12), transparent 60%),
+        linear-gradient(180deg, #fff9f9 0%, #ffffff 45%, #f8fafc 100%);
+    color: var(--ink);
+}
+
+.fp-view-wrap { max-width: 1140px; margin: 0 auto; }
+
+.fp-view-head {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+    gap: 16px; padding-bottom: 18px; border-bottom: 1px solid var(--line); margin-bottom: 20px;
+}
+
+.fp-view-badge {
+    display: inline-flex; padding: 5px 12px; border-radius: 999px;
+    background: #fff1f2; color: #be123c; font-size: 0.78rem; font-weight: 800; margin-bottom: 8px;
+}
+
+.fp-view-head h1 { margin: 0 0 6px; font-size: clamp(1.55rem, 3vw, 2.15rem); font-weight: 800; letter-spacing: -0.03em; }
+.fp-view-meta { font-size: 0.88rem; color: var(--muted); }
+.fp-view-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.fp-vbtn {
+    display: inline-flex; align-items: center; padding: 9px 15px; border-radius: 999px;
+    border: 1px solid var(--line); background: #fff; color: var(--ink); font-size: 0.86rem; font-weight: 700; text-decoration: none;
+}
+.fp-vbtn.ai { background: var(--teal-soft); border-color: rgba(13, 148, 136, 0.3); color: var(--teal); }
+.fp-vbtn.primary { background: linear-gradient(125deg, #141118 0%, var(--teal) 100%); border-color: transparent; color: #fff; }
+
+.fp-pdf-frame {
+    width: 100%; height: 82vh; min-height: 580px;
+    border: 1px solid var(--line); border-radius: 20px; background: #fff;
+    box-shadow: 0 18px 44px rgba(20, 17, 24, 0.06);
+}
+
+.fp-docx-shell {
+    background: #f1f5f9; border: 1px solid var(--line); border-radius: 20px;
+    padding: 20px; max-height: 82vh; overflow: auto;
+    box-shadow: inset 0 2px 10px rgba(15, 23, 42, 0.05);
+}
+
+.fp-docx-status { text-align: center; padding: 36px 16px; color: var(--muted); font-size: 0.94rem; }
+
+.fp-native-box {
+    background: rgba(255, 255, 255, 0.95); border: 1px solid var(--line); border-radius: 22px;
+    padding: 44px 28px; text-align: center; box-shadow: 0 18px 44px rgba(20, 17, 24, 0.06);
+}
+</style>
+
+<div class="fp-view">
+    <div class="fp-view-wrap">
+        <div class="fp-view-head">
+            <div>
+                <div class="fp-view-badge">{{ tl.mon_hoc or 'Tài liệu' }}</div>
+                <h1>{{ tl.tieu_de }}</h1>
+                <div class="fp-view-meta">
+                    Đăng bởi <b>{{ tl.ho_ten or 'Thành viên FoxPy' }}</b> · {{ tl.ngay_dang or '' }}
+                    {% if ten_goc %} · Tệp: {{ ten_goc }}{% endif %}
+                </div>
+            </div>
+            <div class="fp-view-actions">
+                <a href="{{ url_for('kho_tai_lieu') }}" class="fp-vbtn">← Quay lại</a>
+                {% if session.get('user_id') %}
+                    <a href="{{ url_for('hoc_tap_ai', tai_lieu_id=tl.id) }}" class="fp-vbtn ai">Học AI</a>
+                {% endif %}
+                {% if tl.duong_dan %}
+                    <a href="{{ url_for('mo_tep_goc', tai_lieu_id=tl.id) }}" target="_blank" rel="noopener" class="fp-vbtn">Mở tệp gốc</a>
+                {% endif %}
+                <a href="{{ url_for('tai_ve_tai_lieu', tai_lieu_id=tl.id) }}" class="fp-vbtn primary">Tải về</a>
+            </div>
+        </div>
+
+        {% if ext == 'pdf' and tl.duong_dan %}
+            <iframe class="fp-pdf-frame" src="{{ url_for('mo_tep_goc', tai_lieu_id=tl.id) }}" title="{{ tl.tieu_de }}"></iframe>
+        {% elif ext == 'docx' and tl.duong_dan %}
+            <div class="fp-docx-shell">
+                <div id="docxViewer" class="fp-docx-status">Đang mở tài liệu DOCX trực tiếp...</div>
+            </div>
+            <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+            <script src="https://cdn.jsdelivr.net/npm/docx-preview@0.3.3/dist/docx-preview.min.js"></script>
+            <script>
+            (async function () {
+                const el = document.getElementById('docxViewer');
+                try {
+                    const res = await fetch("{{ url_for('mo_tep_goc', tai_lieu_id=tl.id) }}");
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    const buf = await res.arrayBuffer();
+                    el.innerHTML = '';
+                    await docx.renderAsync(buf, el, null, {
+                        className: 'fp-docx-page',
+                        inWrapper: true,
+                        breakPages: true,
+                        ignoreLastRenderedPageBreak: false
+                    });
+                } catch (err) {
+                    el.innerHTML =
+                        'Không thể xem trực tiếp DOCX trên trình duyệt (' + err.message + '). ' +
+                        '<a href="{{ url_for("mo_tep_goc", tai_lieu_id=tl.id) }}" target="_blank" rel="noopener">Mở tệp gốc</a> hoặc ' +
+                        '<a href="{{ url_for("tai_ve_tai_lieu", tai_lieu_id=tl.id) }}">Tải về</a>.';
+                }
+            })();
+            </script>
+        {% elif ext in ('png', 'jpg', 'jpeg', 'webp', 'gif') and tl.duong_dan %}
+            <div class="fp-native-box" style="padding:20px;background:#fff">
+                <img src="{{ url_for('mo_tep_goc', tai_lieu_id=tl.id) }}" alt="{{ tl.tieu_de }}" style="max-width:100%;max-height:76vh;border-radius:12px">
+            </div>
+        {% else %}
+            <iframe class="fp-pdf-frame" src="{{ url_for('mo_tep_goc', tai_lieu_id=tl.id) }}" title="{{ tl.tieu_de }}"></iframe>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+cai_dat.env
+.env
+foxpy.db
+*.db.bak
+tai_lieu_tai_len/.xem_cache/
+uploads/

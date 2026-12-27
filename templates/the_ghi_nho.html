@@ -1,0 +1,847 @@
+{% extends "khung_chinh.html" %}
+{% block noi_dung %}
+<style>
+html, body {
+    overflow-x: hidden;
+}
+
+.fp-fc-page {
+    --ink: #141118;
+    --muted: #5a5263;
+    --line: rgba(20, 17, 24, 0.11);
+    --amber: #d97706;
+    --rose: #e11d48;
+    --teal: #0f766e;
+
+    position: relative;
+    width: 100vw;
+    max-width: 100vw;
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+    min-height: calc(100vh - 120px);
+    padding: 34px 20px 80px;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background:
+        radial-gradient(820px 420px at 15% 6%, rgba(245, 158, 11, 0.16), transparent 60%),
+        radial-gradient(860px 460px at 88% 14%, rgba(225, 29, 72, 0.12), transparent 62%),
+        linear-gradient(180deg, #fffdf7 0%, #ffffff 48%, #faf7f5 100%);
+    color: var(--ink);
+}
+
+.fp-fc-page *,
+.fp-fc-page *::before,
+.fp-fc-page *::after {
+    box-sizing: border-box;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+.fp-fc-wrap {
+    max-width: 1140px;
+    margin: 0 auto;
+}
+
+.fp-fc-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 24px 28px;
+    border-radius: 26px;
+    border: 1px solid var(--line);
+    background: linear-gradient(135deg, rgba(255, 241, 242, 0.88) 0%, rgba(255, 255, 255, 0.96) 60%, rgba(255, 251, 235, 0.82) 100%);
+    box-shadow: 0 18px 42px rgba(20, 17, 24, 0.05);
+    margin-bottom: 18px;
+}
+
+.fp-fc-kicker {
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 6px;
+}
+
+.fp-fc-title h1 {
+    margin: 0 0 6px;
+    font-size: clamp(1.75rem, 3.4vw, 2.45rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+}
+
+.fp-fc-sub {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.94rem;
+}
+
+.fp-top-row {
+    display: grid;
+    grid-template-columns: minmax(290px, 1fr) minmax(360px, 1.45fr);
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+@media (max-width: 920px) {
+    .fp-top-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+.fp-panel {
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 16px 18px;
+    box-shadow: 0 10px 26px rgba(20, 17, 24, 0.04);
+}
+
+.fp-panel-title {
+    font-size: 0.86rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+    color: var(--ink);
+}
+
+.fp-upload-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.fp-upload-row2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.fp-manual-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+@media (max-width: 600px) {
+    .fp-upload-row2,
+    .fp-manual-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+.fp-field input,
+.fp-field textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: #fff;
+    font-size: 0.88rem;
+    color: var(--ink);
+    outline: none;
+}
+
+.fp-field textarea {
+    resize: vertical;
+    min-height: 66px;
+}
+
+.fp-fc-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    padding: 12px 16px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid var(--line);
+    box-shadow: 0 10px 26px rgba(20, 17, 24, 0.04);
+    margin-bottom: 16px;
+}
+
+.fp-fc-select,
+.fp-fc-num {
+    padding: 10px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: #fff;
+    font-size: 0.9rem;
+    color: var(--ink);
+}
+
+.fp-fc-select {
+    flex: 1 1 240px;
+    min-width: 180px;
+}
+
+.fp-fc-num {
+    width: 86px;
+    text-align: center;
+    font-weight: 700;
+}
+
+.fp-fc-btn {
+    padding: 9px 16px;
+    border-radius: 999px;
+    border: none;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.12s ease, opacity 0.15s ease;
+}
+
+.fp-fc-btn:active {
+    transform: scale(0.97);
+}
+
+.fp-fc-btn.primary {
+    background: linear-gradient(125deg, #9f1239 0%, #e11d48 100%);
+    color: #fff;
+}
+
+.fp-fc-btn.teal {
+    background: linear-gradient(125deg, #0f766e 0%, #0d9488 100%);
+    color: #fff;
+}
+
+.fp-fc-btn.ghost {
+    background: #fff;
+    color: var(--ink);
+    border: 1px solid var(--line);
+}
+
+.fp-fc-btn.danger {
+    background: #fff1f2;
+    color: #be123c;
+    border: 1px solid rgba(225, 29, 72, 0.22);
+}
+
+/* 3D Flip Stage */
+.fp-stage {
+    perspective: 1400px;
+    margin: 16px 0 14px;
+}
+
+.fp-flipper {
+    position: relative;
+    width: 100%;
+    min-height: 290px;
+    transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(0.22, 0.85, 0.36, 1);
+    cursor: pointer;
+}
+
+.fp-flipper.is-flipped {
+    transform: rotateY(180deg);
+}
+
+.fp-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 26px;
+    padding: 28px 32px;
+    border: 1px solid var(--line);
+    box-shadow: 0 20px 46px rgba(20, 17, 24, 0.07);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.fp-face.front {
+    background: linear-gradient(155deg, #ffffff 0%, #fffbeb 100%);
+}
+
+.fp-face.back {
+    transform: rotateY(180deg);
+    background: linear-gradient(155deg, #1e1b26 0%, #2e1925 100%);
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.14);
+}
+
+.fp-face-tag {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.fp-face.front .fp-face-tag {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.fp-face.back .fp-face-tag {
+    background: rgba(255, 255, 255, 0.16);
+    color: #fde68a;
+}
+
+.fp-face-body {
+    font-size: clamp(1.08rem, 2vw, 1.4rem);
+    font-weight: 700;
+    line-height: 1.55;
+    margin: 18px 0;
+    white-space: pre-wrap;
+    overflow-y: auto;
+    max-height: 175px;
+}
+
+.fp-face-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.82rem;
+    opacity: 0.78;
+}
+
+.fp-deck-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.fp-progress {
+    flex: 1 1 180px;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(20, 17, 24, 0.1);
+    overflow: hidden;
+}
+
+.fp-progress > div {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #d97706, #e11d48);
+    transition: width 0.25s ease;
+}
+
+.fp-mini-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 10px;
+}
+
+.fp-mini-item {
+    text-align: left;
+    padding: 12px 14px;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: #fff;
+    cursor: pointer;
+}
+
+.fp-mini-item.is-current {
+    border-color: var(--rose);
+    background: #fff1f2;
+}
+
+.fp-mini-num {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--muted);
+    margin-bottom: 4px;
+}
+
+.fp-mini-q {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--ink);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Custom Modal & Toast */
+.fp-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9990;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(20, 17, 24, 0.45);
+    backdrop-filter: blur(5px);
+}
+
+.fp-modal-backdrop.is-open {
+    display: flex;
+}
+
+.fp-modal-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 24px 26px;
+    border-radius: 24px;
+    background: #fff;
+    border: 1px solid var(--line);
+    box-shadow: 0 28px 64px rgba(20, 17, 24, 0.22);
+    animation: fpPop 0.18s ease-out;
+}
+
+@keyframes fpPop {
+    from { opacity: 0; transform: translateY(8px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.fp-modal-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background: #fff1f2;
+    color: #be123c;
+    margin-bottom: 10px;
+}
+
+.fp-modal-title {
+    margin: 0 0 6px;
+    font-size: 1.16rem;
+    font-weight: 800;
+    color: var(--ink);
+}
+
+.fp-modal-desc {
+    margin: 0 0 20px;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: var(--muted);
+}
+
+.fp-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.fp-toast-wrap {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 9995;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+}
+
+.fp-toast {
+    padding: 12px 16px;
+    border-radius: 16px;
+    background: #1e1b26;
+    color: #fff;
+    font-size: 0.88rem;
+    font-weight: 600;
+    box-shadow: 0 14px 32px rgba(20, 17, 24, 0.22);
+    border-left: 4px solid #f59e0b;
+    animation: fpPop 0.18s ease-out;
+}
+
+.fp-toast.is-error {
+    border-left-color: #e11d48;
+}
+
+.fp-toast.is-ok {
+    border-left-color: #10b981;
+}
+</style>
+
+<div class="fp-fc-page">
+    <div class="fp-fc-wrap">
+        <div class="fp-fc-top">
+            <div class="fp-fc-title">
+                <div class="fp-fc-kicker">FoxPy Flashcards</div>
+                <h1>Thẻ ghi nhớ lật 2 mặt</h1>
+                <p class="fp-fc-sub">Bấm vào thẻ hoặc Space để lật mặt trước/sau, mũi tên trái/phải để đổi thẻ.</p>
+            </div>
+        </div>
+
+        <div class="fp-top-row">
+            <section class="fp-panel">
+                <div class="fp-panel-title">Tải tài liệu lên</div>
+                <form method="post" action="{{ url_for('tai_len_trong_hoc_tap_ai') }}" enctype="multipart/form-data" class="fp-upload-stack">
+                    <input type="hidden" name="che_do" value="the_ghi_nho">
+                    <div class="fp-field">
+                        <input id="fc_tep" type="file" name="tep_tai_lieu" accept=".pdf,.docx,.txt" required>
+                    </div>
+                    <div class="fp-upload-row2">
+                        <div class="fp-field">
+                            <input id="fc_tieu_de" type="text" name="tieu_de" placeholder="Tiêu đề (tùy chọn)">
+                        </div>
+                        <div class="fp-field">
+                            <input id="fc_mon_hoc" type="text" name="mon_hoc" placeholder="Môn học">
+                        </div>
+                    </div>
+                    <button type="submit" class="fp-fc-btn primary">Tải lên</button>
+                </form>
+            </section>
+
+            <section class="fp-panel">
+                <div class="fp-panel-title">Tự nhập mặt trước / mặt sau</div>
+                <form onsubmit="themTheThuCong(event)">
+                    <div class="fp-manual-row">
+                        <div class="fp-field">
+                            <textarea id="matTruocInput" placeholder="Mặt trước (câu hỏi / thuật ngữ)..." required></textarea>
+                        </div>
+                        <div class="fp-field">
+                            <textarea id="matSauInput" placeholder="Mặt sau (đáp án / giải thích)..." required></textarea>
+                        </div>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between">
+                        <div style="display:flex;gap:8px;flex-wrap:wrap">
+                            <button type="submit" class="fp-fc-btn teal">+ Thêm thẻ</button>
+                            <button type="button" class="fp-fc-btn ghost" onclick="xoaTheHienTai()">Xóa thẻ này</button>
+                        </div>
+                        <button type="button" class="fp-fc-btn danger" onclick="moXacNhanXoaHet()">Xóa hết</button>
+                    </div>
+                </form>
+            </section>
+        </div>
+
+        <form method="get" action="{{ url_for('trang_the_ghi_nho') }}" class="fp-fc-bar">
+            <select name="tai_lieu" class="fp-fc-select" onchange="this.form.submit()">
+                <option value="">-- Chọn tài liệu đã tải --</option>
+                {% for item in ds %}
+                    <option value="{{ item.id }}" {% if tl and tl.id == item.id %}selected{% endif %}>
+                        {{ item.tieu_de }}{% if item.mon_hoc %} ({{ item.mon_hoc }}){% endif %}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <input id="soThe" type="number" min="1" max="30" value="8" class="fp-fc-num" title="Số lượng thẻ">
+            <button type="button" class="fp-fc-btn primary" onclick="taoBoThe()">Tạo bộ thẻ</button>
+            <button type="button" class="fp-fc-btn ghost" onclick="tronThe()">Trộn thẻ</button>
+            <button type="button" class="fp-fc-btn danger" onclick="moXacNhanReset()">Reset</button>
+        </form>
+
+        <div class="fp-stage">
+            <div id="fcFlipper" class="fp-flipper" onclick="latTheHienTai()">
+                <div class="fp-face front">
+                    <div class="fp-face-tag">Mặt trước · <span id="fcIdxTag">0/0</span></div>
+                    <div id="fcFront" class="fp-face-body">
+                        {% if tl %}
+                            Bấm "Tạo bộ thẻ" cho "{{ tl.tieu_de }}" hoặc thêm thẻ ở khung tự nhập phía trên.
+                        {% else %}
+                            Tải tài liệu hoặc thêm thẻ ở khung tự nhập phía trên để bắt đầu.
+                        {% endif %}
+                    </div>
+                    <div class="fp-face-foot">
+                        <span id="fcSourceTag">{{ tl.tieu_de if tl else 'Bộ thẻ hiện tại' }}</span>
+                        <span>Bấm / Space để lật →</span>
+                    </div>
+                </div>
+
+                <div class="fp-face back">
+                    <div class="fp-face-tag">Mặt sau · Đáp án</div>
+                    <div id="fcBack" class="fp-face-body">Nội dung mặt sau sẽ hiển thị tại đây.</div>
+                    <div class="fp-face-foot">
+                        <span>Ghi nhớ xong? Chuyển thẻ tiếp theo</span>
+                        <span>← Bấm / Space để quay lại</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="fp-deck-nav">
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="fp-fc-btn ghost" onclick="doiThe(-1)">← Trước</button>
+                <button type="button" class="fp-fc-btn ghost" onclick="latTheHienTai()">Lật thẻ</button>
+                <button type="button" class="fp-fc-btn ghost" onclick="doiThe(1)">Sau →</button>
+            </div>
+            <div class="fp-progress"><div id="fcBar"></div></div>
+            <div id="fcCounter" style="font-size:0.86rem;font-weight:800;color:var(--muted)">0 / 0</div>
+        </div>
+
+        <div id="fcMiniList" class="fp-mini-list"></div>
+    </div>
+</div>
+
+<!-- Modal xác nhận đẹp -->
+<div id="fpConfirmModal" class="fp-modal-backdrop" onclick="if(event.target===this)dongModal()">
+    <div class="fp-modal-card">
+        <div class="fp-modal-badge">Xác nhận</div>
+        <h3 id="fpModalTitle" class="fp-modal-title">Xác nhận thao tác</h3>
+        <p id="fpModalDesc" class="fp-modal-desc">Bạn có chắc chắn muốn thực hiện?</p>
+        <div class="fp-modal-actions">
+            <button type="button" class="fp-fc-btn ghost" onclick="dongModal()">Hủy</button>
+            <button type="button" id="fpModalOkBtn" class="fp-fc-btn primary">Đồng ý</button>
+        </div>
+    </div>
+</div>
+
+<div id="fpToastWrap" class="fp-toast-wrap"></div>
+
+<script>
+const TL_ID = {{ tl.id if tl else 'null' }};
+const STORAGE_KEY = `foxpy_flashcards_${TL_ID || 'custom'}`;
+
+let CARDS = [];
+let CUR = 0;
+let FLIPPED = false;
+let modalCallback = null;
+
+function hienToast(msg, type = '') {
+    const wrap = document.getElementById('fpToastWrap');
+    const el = document.createElement('div');
+    el.className = `fp-toast ${type}`;
+    el.textContent = msg;
+    wrap.appendChild(el);
+    setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+    }, 2600);
+}
+
+function moModal(title, desc, okText, onOk) {
+    document.getElementById('fpModalTitle').textContent = title;
+    document.getElementById('fpModalDesc').textContent = desc;
+    const okBtn = document.getElementById('fpModalOkBtn');
+    okBtn.textContent = okText || 'Đồng ý';
+    modalCallback = onOk;
+    document.getElementById('fpConfirmModal').classList.add('is-open');
+}
+
+function dongModal() {
+    document.getElementById('fpConfirmModal').classList.remove('is-open');
+    modalCallback = null;
+}
+
+document.getElementById('fpModalOkBtn').addEventListener('click', () => {
+    const fn = modalCallback;
+    dongModal();
+    if (typeof fn === 'function') fn();
+});
+
+function luuBoThe() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(CARDS)); } catch (_) {}
+}
+
+function taiBoTheDaLuu() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length) {
+            CARDS = parsed;
+            CUR = 0;
+            renderStage();
+        }
+    } catch (_) {}
+}
+
+function themTheThuCong(e) {
+    e.preventDefault();
+    const frontEl = document.getElementById('matTruocInput');
+    const backEl = document.getElementById('matSauInput');
+    const matTruoc = frontEl.value.trim();
+    const matSau = backEl.value.trim();
+    if (!matTruoc || !matSau) return;
+
+    CARDS.push({ mat_truoc: matTruoc, mat_sau: matSau, nguon: 'Tự nhập' });
+    CUR = CARDS.length - 1;
+    FLIPPED = false;
+    document.getElementById('fcFlipper').classList.remove('is-flipped');
+    luuBoThe();
+    renderStage();
+
+    frontEl.value = '';
+    backEl.value = '';
+    frontEl.focus();
+    hienToast('Đã thêm thẻ vào bộ.', 'is-ok');
+}
+
+function xoaTheHienTai() {
+    if (!CARDS.length) return;
+    CARDS.splice(CUR, 1);
+    if (CUR >= CARDS.length) CUR = Math.max(0, CARDS.length - 1);
+    FLIPPED = false;
+    document.getElementById('fcFlipper').classList.remove('is-flipped');
+    luuBoThe();
+    renderStage();
+    hienToast('Đã xóa thẻ hiện tại.');
+}
+
+function moXacNhanXoaHet() {
+    if (!CARDS.length) {
+        hienToast('Bộ thẻ đang trống.');
+        return;
+    }
+    moModal(
+        'Xóa toàn bộ thẻ?',
+        'Tất cả thẻ trong bộ hiện tại sẽ bị xóa khỏi màn hình.',
+        'Xóa hết',
+        () => {
+            CARDS = [];
+            CUR = 0;
+            FLIPPED = false;
+            document.getElementById('fcFlipper').classList.remove('is-flipped');
+            luuBoThe();
+            renderStage();
+            hienToast('Đã xóa toàn bộ thẻ.');
+        }
+    );
+}
+
+function moXacNhanReset() {
+    moModal(
+        'Reset bộ thẻ?',
+        'Xóa bộ thẻ đã lưu và bỏ chọn tài liệu để bắt đầu làm cái khác.',
+        'Reset ngay',
+        () => {
+            try {
+                localStorage.removeItem(STORAGE_KEY);
+                localStorage.removeItem('foxpy_flashcards_custom');
+            } catch (_) {}
+            window.location.href = "{{ url_for('trang_the_ghi_nho') }}";
+        }
+    );
+}
+
+function latTheHienTai() {
+    if (!CARDS.length) return;
+    FLIPPED = !FLIPPED;
+    document.getElementById('fcFlipper').classList.toggle('is-flipped', FLIPPED);
+}
+
+function doiThe(step) {
+    if (!CARDS.length) return;
+    CUR = (CUR + step + CARDS.length) % CARDS.length;
+    FLIPPED = false;
+    document.getElementById('fcFlipper').classList.remove('is-flipped');
+    renderStage();
+}
+
+function chonThe(idx) {
+    CUR = idx;
+    FLIPPED = false;
+    document.getElementById('fcFlipper').classList.remove('is-flipped');
+    renderStage();
+}
+
+function tronThe() {
+    if (CARDS.length < 2) return;
+    for (let i = CARDS.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [CARDS[i], CARDS[j]] = [CARDS[j], CARDS[i]];
+    }
+    CUR = 0;
+    FLIPPED = false;
+    document.getElementById('fcFlipper').classList.remove('is-flipped');
+    luuBoThe();
+    renderStage();
+    hienToast('Đã trộn thứ tự thẻ.', 'is-ok');
+}
+
+function escHtml(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+}
+
+function renderStage() {
+    const total = CARDS.length;
+    const tag = document.getElementById('fcIdxTag');
+    const counter = document.getElementById('fcCounter');
+    const bar = document.getElementById('fcBar');
+    const front = document.getElementById('fcFront');
+    const back = document.getElementById('fcBack');
+    const sourceTag = document.getElementById('fcSourceTag');
+    const list = document.getElementById('fcMiniList');
+
+    if (!total) {
+        tag.textContent = '0/0';
+        counter.textContent = '0 / 0';
+        bar.style.width = '0%';
+        front.textContent = 'Chưa có thẻ nào. Hãy bấm "Tạo bộ thẻ" hoặc thêm thẻ ở khung tự nhập.';
+        back.textContent = 'Nội dung mặt sau sẽ hiển thị tại đây.';
+        list.innerHTML = '';
+        return;
+    }
+
+    const card = CARDS[CUR];
+    tag.textContent = `${CUR + 1}/${total}`;
+    counter.textContent = `${CUR + 1} / ${total}`;
+    bar.style.width = `${((CUR + 1) / total) * 100}%`;
+    front.textContent = card.mat_truoc || '';
+    back.textContent = card.mat_sau || '';
+    sourceTag.textContent = card.nguon || '{{ tl.tieu_de if tl else "Bộ thẻ hiện tại" }}';
+
+    list.innerHTML = CARDS.map((c, i) => `
+        <button type="button" class="fp-mini-item ${i === CUR ? 'is-current' : ''}" onclick="chonThe(${i})">
+            <div class="fp-mini-num">
+                <span>Thẻ #${i + 1}</span>
+                <span>${escHtml(c.nguon || 'AI')}</span>
+            </div>
+            <div class="fp-mini-q">${escHtml(c.mat_truoc || '')}</div>
+        </button>
+    `).join('');
+}
+
+async function taoBoThe() {
+    if (!TL_ID) {
+        hienToast('Hãy chọn hoặc tải lên tài liệu trước.', 'is-error');
+        return;
+    }
+    const soThe = Number(document.getElementById('soThe').value || 8);
+    const front = document.getElementById('fcFront');
+    front.textContent = 'Đang tạo bộ thẻ ghi nhớ...';
+    FLIPPED = false;
+    document.getElementById('fcFlipper').classList.remove('is-flipped');
+
+    const res = await fetch(`/api/the-ghi-nho/${TL_ID}`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ so_the: soThe })
+    });
+    const data = await res.json();
+    if (data.loi || !Array.isArray(data.the_ghi_nho) || !data.the_ghi_nho.length) {
+        front.textContent = data.loi || 'Không tạo được thẻ ghi nhớ.';
+        hienToast(data.loi || 'Tạo thẻ thất bại.', 'is-error');
+        return;
+    }
+    CARDS = data.the_ghi_nho.map(c => ({ ...c, nguon: 'AI' }));
+    CUR = 0;
+    luuBoThe();
+    renderStage();
+    hienToast(`Đã tạo ${CARDS.length} thẻ ghi nhớ.`, 'is-ok');
+}
+
+document.addEventListener('keydown', (e) => {
+    if (document.getElementById('fpConfirmModal').classList.contains('is-open')) {
+        if (e.key === 'Escape') dongModal();
+        return;
+    }
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+    if (e.code === 'Space') { e.preventDefault(); latTheHienTai(); }
+    if (e.key === 'ArrowRight') doiThe(1);
+    if (e.key === 'ArrowLeft') doiThe(-1);
+});
+
+taiBoTheDaLuu();
+</script>
+{% endblock %}
