@@ -57,3 +57,32 @@ cd AI-Study-Assistant
 py -3 -m venv venv
 .\venv\Scripts\Activate.ps1
 pip install -r thu_vien.txt
+```
+
+### 1. Tải mã nguồn
+* **Bằng Git:** Dùng khối lệnh phía trên để clone nhánh `main` về máy.
+* **Bằng file ZIP:** Trên GitHub bấm **Code** → **Download ZIP**, giải nén ra thư mục dự án (ví dụ `D:\FoxPy_TroLyHocTap`), sau đó mở PowerShell tại thư mục đó.
+
+### 2. Cấu hình biến môi trường
+Tạo file `cai_dat.env` ở thư mục gốc của dự án (đã có trong `.gitignore`, không đẩy lên Git):
+```env
+SECRET_KEY=doi_thanh_chuoi_bi_mat_dai_va_ngau_nhien
+GEMINI_API_KEY=your_gemini_api_key_here
+```
+* `SECRET_KEY`: Khóa bí mật bảo vệ session đăng nhập.
+* `GEMINI_API_KEY`: Tùy chọn; nếu chưa cấu hình, các chức năng quản lý tài liệu, ghi chú, bình luận và chế độ dự phòng vẫn hoạt động.
+
+### 3. Khởi chạy và sử dụng
+File SQLite **`foxpy_dulieu.db`** đã có sẵn trong dự án nên không cần cài thêm máy chủ CSDL. Chạy:
+```powershell
+python ung_dung.py
+```
+Mở địa chỉ local hiển thị trên terminal (thường là `http://127.0.0.1:5000`), đăng ký hoặc đăng nhập và bắt đầu sử dụng.
+
+### 4. Ghi chú môi trường (nếu gặp lỗi trên máy)
+* Nếu `py -3 -m venv venv` báo thiếu launcher trên Windows, có thể thử `py -3 -m venv --copies venv` hoặc chạy trực tiếp bằng bản Python đã cài sẵn các gói trong `thu_vien.txt`.
+* Nếu PowerShell chặn kích hoạt `venv`, chạy tạm `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` rồi gọi lại `.\venv\Scripts\Activate.ps1`.
+
+## 🔒 Lưu ý bảo mật
+* Không commit `cai_dat.env`, API key, `venv/`, `__pycache__/`, `foxpy.db` hoặc file sao lưu `*.db.bak` lên GitHub.
+* Kiểm tra kỹ các tệp trong `tai_lieu_tai_len/` trước khi để repository ở chế độ Public.
