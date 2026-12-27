@@ -7,7 +7,6 @@ Hệ thống web trợ lý học tập thông minh tích hợp AI, hỗ trợ qu
 * **MSSV:** 237183
 * **Lớp:** DH23TIN09 — Khoa Công nghệ Thông tin
 * **Trường:** Đại học Nam Cần Thơ (DNC)
-* **Giảng viên hướng dẫn:** *(điền nếu cần)*
 * **Repository:** https://github.com/s237183-blip/AI-Study-Assistant
 
 ## 🚀 Giới thiệu đề tài
