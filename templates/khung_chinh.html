@@ -109,7 +109,7 @@
             position: absolute;
             right: 0;
             top: calc(100% + 10px);
-            min-width: 210px;
+            min-width: 215px;
             background: #ffffff;
             border: 1px solid rgba(20, 17, 24, 0.12);
             border-radius: 16px;
@@ -129,14 +129,26 @@
         }
         .fp-drop-item {
             display: block;
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: 0;
+            font-family: inherit;
+            cursor: pointer;
             padding: 8px 10px;
             border-radius: 10px;
             text-decoration: none;
-            color: #be123c;
+            color: #141118;
             font-size: 0.84rem;
             font-weight: 700;
         }
         .fp-drop-item:hover {
+            background: #f4f4f5;
+        }
+        .fp-drop-item.danger {
+            color: #be123c;
+        }
+        .fp-drop-item.danger:hover {
             background: #fff1f2;
         }
         .fp-flash-wrap {
@@ -179,6 +191,111 @@
             border-top: 1px solid rgba(20, 17, 24, 0.08);
             background: #ffffff;
         }
+
+        /* Modal đổi mật khẩu */
+        .fp-modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(20, 17, 24, 0.58);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .fp-modal-backdrop.is-open {
+            display: flex;
+        }
+        .fp-modal-card {
+            width: 100%;
+            max-width: 400px;
+            background: #ffffff;
+            color: #141118;
+            border-radius: 20px;
+            padding: 22px 24px;
+            box-shadow: 0 24px 60px rgba(20, 17, 24, 0.28);
+        }
+        .fp-modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+        .fp-modal-head h3 {
+            margin: 0;
+            font-size: 1.08rem;
+            font-weight: 800;
+        }
+        .fp-modal-close {
+            border: 0;
+            background: transparent;
+            font-size: 1.45rem;
+            line-height: 1;
+            color: #6b6475;
+            cursor: pointer;
+        }
+        .fp-field {
+            margin-bottom: 12px;
+        }
+        .fp-field label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #27272a;
+        }
+        .fp-field input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d4d4d8;
+            border-radius: 11px;
+            font-size: 0.92rem;
+            font-family: inherit;
+        }
+        .fp-field input:focus {
+            outline: none;
+            border-color: #e11d48;
+            box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.14);
+        }
+        .fp-modal-msg {
+            min-height: 18px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        .fp-modal-msg.ok {
+            color: #0f766e;
+        }
+        .fp-modal-msg.err {
+            color: #be123c;
+        }
+        .fp-modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+        .fp-btn-cancel,
+        .fp-btn-save {
+            border: 0;
+            border-radius: 11px;
+            padding: 9px 16px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .fp-btn-cancel {
+            background: #f4f4f5;
+            color: #27272a;
+        }
+        .fp-btn-save {
+            background: linear-gradient(125deg, #be123c 0%, #e11d48 100%);
+            color: #ffffff;
+        }
+        .fp-btn-save:disabled {
+            opacity: 0.65;
+            cursor: wait;
+        }
     </style>
 </head>
 <body>
@@ -213,7 +330,8 @@
                                 <div style="font-weight:800;color:#141118">{{ session.get('ho_ten') }}</div>
                                 <div style="color:#6b6475;font-size:0.78rem">Đã đăng {{ so_tai_lieu_da_dang }} tài liệu</div>
                             </div>
-                            <a href="{{ url_for('dang_xuat') }}" class="fp-drop-item">Đăng xuất</a>
+                            <button type="button" class="fp-drop-item" onclick="moModalDoiMatKhau(event)">Đổi mật khẩu</button>
+                            <a href="{{ url_for('dang_xuat') }}" class="fp-drop-item danger">Đăng xuất</a>
                         </div>
                     </div>
                 {% else %}
@@ -241,6 +359,36 @@
         © 2026 FoxPy - Hệ thống Web Trợ Lý Học Tập thông minh
     </footer>
 
+    {% if session.get('user_id') %}
+        <div id="fpModalDoiMK" class="fp-modal-backdrop" aria-hidden="true">
+            <div class="fp-modal-card" role="dialog" aria-modal="true" aria-labelledby="fpTieuDeDoiMK">
+                <div class="fp-modal-head">
+                    <h3 id="fpTieuDeDoiMK">Đổi mật khẩu</h3>
+                    <button type="button" class="fp-modal-close" onclick="dongModalDoiMatKhau()" aria-label="Đóng">&times;</button>
+                </div>
+                <form id="fpFormDoiMK" autocomplete="off">
+                    <div class="fp-field">
+                        <label for="fp_mk_hien_tai">Mật khẩu hiện tại</label>
+                        <input id="fp_mk_hien_tai" name="mat_khau_hien_tai" type="password" required>
+                    </div>
+                    <div class="fp-field">
+                        <label for="fp_mk_moi">Mật khẩu mới (tối thiểu 6 ký tự)</label>
+                        <input id="fp_mk_moi" name="mat_khau_moi" type="password" minlength="6" required>
+                    </div>
+                    <div class="fp-field">
+                        <label for="fp_mk_xac_nhan">Nhập lại mật khẩu mới</label>
+                        <input id="fp_mk_xac_nhan" name="xac_nhan_mat_khau" type="password" minlength="6" required>
+                    </div>
+                    <div id="fpMsgDoiMK" class="fp-modal-msg"></div>
+                    <div class="fp-modal-actions">
+                        <button type="button" class="fp-btn-cancel" onclick="dongModalDoiMatKhau()">Hủy</button>
+                        <button type="submit" id="fpBtnLuuMK" class="fp-btn-save">Cập nhật</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    {% endif %}
+
     <script>
         function batTatMenuUser(e) {
             e.stopPropagation();
@@ -251,6 +399,77 @@
             const el = document.getElementById('fpUserDrop');
             if (el) el.classList.remove('is-open');
         });
+
+        function moModalDoiMatKhau(e) {
+            if (e) e.stopPropagation();
+            const drop = document.getElementById('fpUserDrop');
+            if (drop) drop.classList.remove('is-open');
+            const modal = document.getElementById('fpModalDoiMK');
+            const form = document.getElementById('fpFormDoiMK');
+            const msg = document.getElementById('fpMsgDoiMK');
+            if (!modal || !form) return;
+            form.reset();
+            if (msg) {
+                msg.textContent = '';
+                msg.className = 'fp-modal-msg';
+            }
+            modal.classList.add('is-open');
+            document.getElementById('fp_mk_hien_tai')?.focus();
+        }
+
+        function dongModalDoiMatKhau() {
+            const modal = document.getElementById('fpModalDoiMK');
+            if (modal) modal.classList.remove('is-open');
+        }
+
+        const fpModalDoiMK = document.getElementById('fpModalDoiMK');
+        if (fpModalDoiMK) {
+            fpModalDoiMK.addEventListener('click', function (e) {
+                if (e.target === this) dongModalDoiMatKhau();
+            });
+        }
+
+        const fpFormDoiMK = document.getElementById('fpFormDoiMK');
+        if (fpFormDoiMK) {
+            fpFormDoiMK.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                const btn = document.getElementById('fpBtnLuuMK');
+                const msg = document.getElementById('fpMsgDoiMK');
+                const payload = Object.fromEntries(new FormData(this).entries());
+
+                if (btn) btn.disabled = true;
+                if (msg) {
+                    msg.textContent = 'Đang cập nhật...';
+                    msg.className = 'fp-modal-msg';
+                }
+
+                try {
+                    const res = await fetch('/doi-mat-khau', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const data = await res.json();
+                    if (msg) {
+                        msg.textContent = data.thong_bao || data.loi || 'Có lỗi xảy ra.';
+                        msg.className = 'fp-modal-msg ' + (res.ok && data.ok ? 'ok' : 'err');
+                    }
+                    if (res.ok && data.ok) {
+                        setTimeout(dongModalDoiMatKhau, 900);
+                    }
+                } catch (err) {
+                    if (msg) {
+                        msg.textContent = 'Không thể kết nối tới máy chủ.';
+                        msg.className = 'fp-modal-msg err';
+                    }
+                } finally {
+                    if (btn) btn.disabled = false;
+                }
+            });
+        }
     </script>
 </body>
 </html>
+
+
+

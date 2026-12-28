@@ -192,6 +192,10 @@ def trang_gioi_thieu():
 
 @app.route("/tai-khoan", methods=["GET", "POST"])
 def tai_khoan():
+    quay_lai_arg = (request.args.get("quay_lai") or "").strip()
+    if quay_lai_arg.startswith("/") and not quay_lai_arg.startswith("//") and not quay_lai_arg.startswith("/tai-khoan"):
+        session["quay_lai"] = quay_lai_arg
+
     che_do = request.args.get("che_do", "dang_nhap")
     if request.method == "POST":
         hanh_dong = request.form.get("hanh_dong", "dang_nhap")
@@ -225,7 +229,7 @@ def tai_khoan():
                 session["ho_ten"] = user["ho_ten"]
                 conn.close()
                 quay_lai = session.pop("quay_lai", None)
-                if not quay_lai or quay_lai.startswith("/tai-khoan"):
+                if not quay_lai or not quay_lai.startswith("/") or quay_lai.startswith("//") or quay_lai.startswith("/tai-khoan"):
                     quay_lai = url_for("kho_tai_lieu")
                 return redirect(quay_lai)
             flash("Sai tên đăng nhập hoặc mật khẩu!", "danger")
@@ -239,10 +243,54 @@ def dang_xuat():
     return redirect(url_for("trang_gioi_thieu"))
 
 
+@app.route("/doi-mat-khau", methods=["POST"])
+@can_dang_nhap
+def doi_mat_khau():
+    du_lieu = request.get_json(silent=True) or request.form
+    mk_hien_tai = (du_lieu.get("mat_khau_hien_tai") or du_lieu.get("mat_khau_cu") or "").strip()
+    mk_moi = (du_lieu.get("mat_khau_moi") or "").strip()
+    mk_xac_nhan = (du_lieu.get("xac_nhan_mat_khau") or "").strip()
+
+    if not mk_hien_tai or not mk_moi or not mk_xac_nhan:
+        return jsonify(loi="Vui lòng nhập đầy đủ mật khẩu hiện tại, mật khẩu mới và xác nhận."), 400
+    if len(mk_moi) < 6:
+        return jsonify(loi="Mật khẩu mới phải có tối thiểu 6 ký tự!"), 400
+    if mk_moi != mk_xac_nhan:
+        return jsonify(loi="Xác nhận mật khẩu mới không khớp!"), 400
+    if mk_moi == mk_hien_tai:
+        return jsonify(loi="Mật khẩu mới phải khác mật khẩu hiện tại!"), 400
+
+    user_id = session["user_id"]
+    conn = ket_noi_db()
+    user = conn.execute("SELECT id, mat_khau FROM nguoi_dung WHERE id = ?", (user_id,)).fetchone()
+    if not user:
+        conn.close()
+        return jsonify(loi="Không tìm thấy tài khoản."), 404
+
+    mk_luu = user["mat_khau"] or ""
+    hop_le = (
+        check_password_hash(mk_luu, mk_hien_tai)
+        if mk_luu.startswith(("scrypt:", "pbkdf2:"))
+        else (mk_luu == mk_hien_tai)
+    )
+    if not hop_le:
+        conn.close()
+        return jsonify(loi="Mật khẩu hiện tại không đúng!"), 400
+
+    conn.execute(
+        "UPDATE nguoi_dung SET mat_khau = ? WHERE id = ?",
+        (generate_password_hash(mk_moi), user_id),
+    )
+    conn.commit()
+    conn.close()
+    return jsonify(ok=True, thong_bao="Đổi mật khẩu thành công!")
+
+
 @app.route("/kho-tai-lieu", methods=["GET", "POST"])
 def kho_tai_lieu():
     if request.method == "POST":
         if "user_id" not in session:
+            session["quay_lai"] = url_for("kho_tai_lieu")
             flash("Bạn cần đăng nhập để tải tài liệu lên cộng đồng!", "warning")
             return redirect(url_for("tai_khoan"))
 
@@ -258,6 +306,8 @@ def kho_tai_lieu():
                 return redirect(url_for("kho_tai_lieu"))
             flash("Đăng tài liệu lên FoxPy thành công!", "success")
             return redirect(url_for("kho_tai_lieu") + f"#bai-{tai_lieu_id}")
+        flash("Hãy chọn tệp tài liệu trước khi đăng.", "warning")
+        return redirect(url_for("kho_tai_lieu"))
 
     conn = ket_noi_db()
     tu_khoa = request.args.get("tim_kiem", "").strip()

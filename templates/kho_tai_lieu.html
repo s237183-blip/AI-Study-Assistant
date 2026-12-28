@@ -60,7 +60,7 @@ html, body {
     padding: 10px 20px; border-radius: 999px; border: none;
     background: linear-gradient(125deg, #9f1239 0%, #e11d48 100%) !important;
     color: #fff !important; font-size: 0.9rem; font-weight: 700; cursor: pointer;
-    box-shadow: 0 10px 24px rgba(225, 29, 72, 0.24);
+    box-shadow: 0 10px 24px rgba(225, 29, 72, 0.24); text-decoration: none;
 }
 
 .fp-filter-bar {
@@ -186,7 +186,11 @@ html, body {
             </div>
             <div class="fp-repo-stats">
                 <div class="fp-stat-pill">{{ ds_tai_lieu|length }} tài liệu</div>
-                <button type="button" class="fp-btn-upload" onclick="moModalTaiLen()">+ Đăng tài liệu</button>
+                {% if session.get('user_id') %}
+                    <button type="button" class="fp-btn-upload" onclick="moModalTaiLen()">+ Đăng tài liệu</button>
+                {% else %}
+                    <a href="{{ url_for('tai_khoan', quay_lai=url_for('kho_tai_lieu')) }}" class="fp-btn-upload">+ Đăng tài liệu</a>
+                {% endif %}
             </div>
         </section>
 
@@ -297,6 +301,7 @@ html, body {
     </div>
 </div>
 
+{% if session.get('user_id') %}
 <div id="modalTaiLen" class="fp-upload-modal" onclick="if(event.target===this)dongModalTaiLen()">
     <div class="fp-upload-box">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
@@ -327,12 +332,25 @@ html, body {
         </form>
     </div>
 </div>
+{% endif %}
 
 <script>
+const DA_DANG_NHAP = {{ 'true' if session.get('user_id') else 'false' }};
+const URL_DANG_NHAP_KHO = "{{ url_for('tai_khoan', quay_lai=url_for('kho_tai_lieu')) }}";
 const URL_BINH_LUAN_MAU = "{{ url_for('them_binh_luan', tai_lieu_id=0) }}";
 
-function moModalTaiLen() { document.getElementById('modalTaiLen').classList.add('is-open'); }
-function dongModalTaiLen() { document.getElementById('modalTaiLen').classList.remove('is-open'); }
+function moModalTaiLen() {
+    if (!DA_DANG_NHAP) {
+        window.location.href = URL_DANG_NHAP_KHO;
+        return;
+    }
+    const modal = document.getElementById('modalTaiLen');
+    if (modal) modal.classList.add('is-open');
+}
+function dongModalTaiLen() {
+    const modal = document.getElementById('modalTaiLen');
+    if (modal) modal.classList.remove('is-open');
+}
 function huyTraLoi() {
     document.getElementById('cmtChaId').value = '';
     document.getElementById('cmtReplyBanner').classList.remove('is-active');
