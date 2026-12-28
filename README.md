@@ -49,7 +49,7 @@ Xây dựng hệ thống web tích hợp AI giúp tối ưu quá trình tự h�
 * `templates/`: Các giao diện HTML.
 * `tai_lieu_tai_len/`: Tài liệu đã tải lên.
 
-## ⚙️ Cài đặt và chạy trên Windows (dành cho giảng viên / người chấm)
+## ⚙️ Cài đặt và chạy trên máy 
 
 **Yêu cầu:** Python 3.10 trở lên, Git (hoặc tải ZIP), có Internet để cài thư viện và dùng AI. LibreOffice là tùy chọn, giúp xem file Word đẹp hơn.
 
