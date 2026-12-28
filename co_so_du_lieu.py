@@ -1,3 +1,4 @@
+import os
 import sqlite3
 
 TEN_DB = "foxpy_dulieu.db"
@@ -103,6 +104,13 @@ def khoi_tao_db():
     c.execute("CREATE INDEX IF NOT EXISTS idx_doan_van_ban_tl ON doan_van_ban(tai_lieu_id)")
     c.execute("CREATE INDEX IF NOT EXISTS idx_lich_su_chat_tl_user ON lich_su_chat(tai_lieu_id, nguoi_dung_id)")
     c.execute("CREATE INDEX IF NOT EXISTS idx_binh_luan_tl ON binh_luan(tai_lieu_id)")
+
+    thu_muc = os.path.abspath("tai_lieu_tai_len")
+    for r in c.execute("SELECT id, duong_dan FROM tai_lieu").fetchall():
+        ten = (r["duong_dan"] or "").replace("\\", "/").split("/")[-1]
+        moi = os.path.join(thu_muc, ten)
+        if ten and os.path.isfile(moi):
+            c.execute("UPDATE tai_lieu SET duong_dan = ? WHERE id = ?", (moi, r["id"]))
 
     conn.commit()
     conn.close()

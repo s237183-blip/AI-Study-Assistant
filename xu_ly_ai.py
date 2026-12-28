@@ -8,7 +8,7 @@ from google import genai
 load_dotenv("cai_dat.env")
 
 API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
-client = genai.Client(api_key=API_KEY) if API_KEY else genai.Client()
+client = genai.Client(api_key=API_KEY) if API_KEY else None
 
 DEFAULT_MODELS = [
     m.strip()
@@ -53,6 +53,8 @@ def _la_loi_khong_tim_thay(err_msg):
 
 
 def _goi_gemini(prompt):
+    if client is None:
+        raise RuntimeError("Chưa cấu hình GEMINI_API_KEY trong file cai_dat.env")
     danh_sach_model = []
     for m in DEFAULT_MODELS:
         cm = _chuan_hoa_ten_model(m)

@@ -296,6 +296,134 @@
             opacity: 0.65;
             cursor: wait;
         }
+
+        /* Chatbot AI nổi góc dưới bên phải */
+        .fp-chat-fab {
+            position: fixed;
+            right: 22px;
+            bottom: 22px;
+            z-index: 1500;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 2px solid #ffffff;
+            background: linear-gradient(135deg, #be123c 0%, #e11d48 100%);
+            color: #ffffff;
+            font-size: 1.55rem;
+            line-height: 1;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 12px 28px rgba(190, 18, 60, 0.35);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: 0;
+            transition: transform 0.18s ease;
+        }
+        .fp-chat-fab:hover {
+            transform: translateY(-2px);
+        }
+        .fp-chat-fab img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .fp-chat-box {
+            display: none;
+            position: fixed;
+            right: 22px;
+            bottom: 94px;
+            z-index: 1500;
+            width: min(370px, calc(100vw - 32px));
+            height: 470px;
+            max-height: calc(100vh - 120px);
+            flex-direction: column;
+            background: #ffffff;
+            border: 1px solid rgba(20, 17, 24, 0.14);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 22px 54px rgba(20, 17, 24, 0.24);
+        }
+        .fp-chat-box.is-open {
+            display: flex;
+        }
+        .fp-chat-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: linear-gradient(100deg, #123c52 0%, #be123c 100%);
+            color: #ffffff;
+        }
+        .fp-chat-head strong {
+            font-size: 0.96rem;
+        }
+        .fp-chat-head button {
+            border: 0;
+            background: transparent;
+            color: #ffffff;
+            font-size: 1.45rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+        .fp-chat-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: #fff8fa;
+        }
+        .fp-msg {
+            max-width: 84%;
+            padding: 9px 13px;
+            border-radius: 14px;
+            font-size: 0.88rem;
+            line-height: 1.45;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .fp-msg.user {
+            align-self: flex-end;
+            background: #e11d48;
+            color: #ffffff;
+            border-bottom-right-radius: 4px;
+        }
+        .fp-msg.bot {
+            align-self: flex-start;
+            background: #ffffff;
+            color: #141118;
+            border: 1px solid rgba(20, 17, 24, 0.12);
+            border-bottom-left-radius: 4px;
+        }
+        .fp-chat-form {
+            display: flex;
+            gap: 8px;
+            padding: 10px;
+            border-top: 1px solid rgba(20, 17, 24, 0.1);
+            background: #ffffff;
+        }
+        .fp-chat-form input {
+            flex: 1;
+            padding: 9px 13px;
+            border: 1px solid #d4d4d8;
+            border-radius: 999px;
+            font-size: 0.88rem;
+            font-family: inherit;
+        }
+        .fp-chat-form button {
+            border: 0;
+            border-radius: 999px;
+            padding: 0 16px;
+            background: #e11d48;
+            color: #ffffff;
+            font-size: 0.86rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
     </style>
 </head>
 <body>
@@ -389,6 +517,26 @@
         </div>
     {% endif %}
 
+    <!-- Chatbot AI nổi góc dưới bên phải -->
+    <button type="button" class="fp-chat-fab" onclick="batTatChatbot()" title="Trợ lý FoxPy AI" aria-label="Mở chatbot FoxPy AI">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="FoxPy AI"
+             onerror="this.replaceWith(Object.assign(document.createElement('span'), { textContent: '🦊' }))">
+    </button>
+
+    <div id="fpChatBox" class="fp-chat-box" role="dialog" aria-label="Trợ lý FoxPy AI">
+        <div class="fp-chat-head">
+            <strong>🦊 Trợ lý FoxPy AI</strong>
+            <button type="button" onclick="batTatChatbot()" aria-label="Đóng">&times;</button>
+        </div>
+        <div id="fpChatBody" class="fp-chat-body">
+            <div class="fp-msg bot">Xin chào! Mình có thể hỗ trợ giải thích bài, tóm tắt hoặc trả lời câu hỏi học tập.</div>
+        </div>
+        <form id="fpChatForm" class="fp-chat-form">
+            <input id="fpChatInput" type="text" placeholder="Nhập câu hỏi..." autocomplete="off" required>
+            <button type="submit">Gửi</button>
+        </form>
+    </div>
+
     <script>
         function batTatMenuUser(e) {
             e.stopPropagation();
@@ -467,9 +615,53 @@
                 }
             });
         }
+
+        const fpLichSuChat = [];
+        function batTatChatbot() {
+            const box = document.getElementById('fpChatBox');
+            if (!box) return;
+            box.classList.toggle('is-open');
+            if (box.classList.contains('is-open')) {
+                document.getElementById('fpChatInput')?.focus();
+            }
+        }
+        function themTinNhanChat(text, role) {
+            const body = document.getElementById('fpChatBody');
+            if (!body) return;
+            const div = document.createElement('div');
+            div.className = 'fp-msg ' + role;
+            div.textContent = text;
+            body.appendChild(div);
+            body.scrollTop = body.scrollHeight;
+        }
+        const fpChatForm = document.getElementById('fpChatForm');
+        if (fpChatForm) {
+            fpChatForm.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                const input = document.getElementById('fpChatInput');
+                const cauHoi = (input?.value || '').trim();
+                if (!cauHoi) return;
+                input.value = '';
+                themTinNhanChat(cauHoi, 'user');
+                try {
+                    const res = await fetch('/api/chatbot', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ cau_hoi: cauHoi, lich_su: fpLichSuChat.slice(-8) })
+                    });
+                    const data = await res.json();
+                    if (res.status === 401) {
+                        themTinNhanChat(data.loi || 'Bạn cần đăng nhập để dùng chatbot AI.', 'bot');
+                        return;
+                    }
+                    const traLoi = data.tra_loi || data.loi || 'FoxPy chưa phản hồi được.';
+                    themTinNhanChat(traLoi, 'bot');
+                    fpLichSuChat.push({ vai_tro: 'user', noi_dung: cauHoi }, { vai_tro: 'bot', noi_dung: traLoi });
+                } catch (err) {
+                    themTinNhanChat('Không thể kết nối tới máy chủ.', 'bot');
+                }
+            });
+        }
     </script>
 </body>
 </html>
-
-
-
