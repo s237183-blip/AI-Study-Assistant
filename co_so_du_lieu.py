@@ -1,7 +1,8 @@
 import os
 import sqlite3
 
-TEN_DB = "foxpy_dulieu.db"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+TEN_DB = os.getenv("FOXPY_DB_PATH") or os.path.join(BASE_DIR, "foxpy_dulieu.db")
 
 
 def ket_noi_db():
@@ -105,7 +106,7 @@ def khoi_tao_db():
     c.execute("CREATE INDEX IF NOT EXISTS idx_lich_su_chat_tl_user ON lich_su_chat(tai_lieu_id, nguoi_dung_id)")
     c.execute("CREATE INDEX IF NOT EXISTS idx_binh_luan_tl ON binh_luan(tai_lieu_id)")
 
-    thu_muc = os.path.abspath("tai_lieu_tai_len")
+    thu_muc = os.path.join(BASE_DIR, "tai_lieu_tai_len")
     for r in c.execute("SELECT id, duong_dan FROM tai_lieu").fetchall():
         ten = (r["duong_dan"] or "").replace("\\", "/").split("/")[-1]
         moi = os.path.join(thu_muc, ten)

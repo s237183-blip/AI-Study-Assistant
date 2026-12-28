@@ -94,6 +94,12 @@ html, body {
     color: var(--ink);
 }
 
+.fp-tr-arrow {
+    font-weight: 800;
+    color: var(--muted);
+    padding: 0 2px;
+}
+
 .fp-tr-btn {
     padding: 10px 18px;
     border-radius: 999px;
@@ -213,19 +219,39 @@ html, body {
 }
 </style>
 
+{% set ds_ngon_ngu = ngon_ngu_ho_tro if ngon_ngu_ho_tro is defined and ngon_ngu_ho_tro else {
+    'auto': 'Tự động nhận diện',
+    'vi': 'Tiếng Việt',
+    'en': 'Tiếng Anh',
+    'ja': 'Tiếng Nhật',
+    'ko': 'Tiếng Hàn',
+    'zh': 'Tiếng Trung (Giản thể)',
+    'fr': 'Tiếng Pháp',
+    'de': 'Tiếng Đức',
+    'es': 'Tiếng Tây Ban Nha',
+    'th': 'Tiếng Thái'
+} %}
+
 <div class="fp-tr-page">
     <div class="fp-tr-wrap">
         <section class="fp-tr-hero">
             <div>
-                <div class="fp-tr-kicker">FoxPy Translator</div>
-                <h1>Dịch tiếng Anh</h1>
-                <p>Nhập câu hoặc đoạn văn cần dịch, ngừng gõ là tự dịch, hỗ trợ đảo chiều Anh ↔ Việt.</p>
+                <div class="fp-tr-kicker">FoxPy Translate</div>
+                <h1>Dịch thuật</h1>
+                <p>Nhập câu hoặc đoạn văn cần dịch, ngừng gõ là tự dịch, hỗ trợ đa ngôn ngữ và đảo chiều.</p>
             </div>
 
             <div class="fp-tr-controls">
-                <select id="huongDich" class="fp-tr-select" onchange="capNhatNhanNgonNgu()">
-                    <option value="en_vi" selected>Anh → Việt</option>
-                    <option value="vi_en">Việt → Anh</option>
+                <select id="ngonNguon" class="fp-tr-select" onchange="capNhatNhanNgonNgu(); chayDichAnh({ tuDong: true });">
+                    {% for ma, ten in ds_ngon_ngu.items() %}
+                        <option value="{{ ma }}" {% if ma == 'en' %}selected{% endif %}>{{ ten }}</option>
+                    {% endfor %}
+                </select>
+                <span class="fp-tr-arrow">→</span>
+                <select id="ngonDich" class="fp-tr-select" onchange="capNhatNhanNgonNgu(); chayDichAnh({ tuDong: true });">
+                    {% for ma, ten in ds_ngon_ngu.items() if ma != 'auto' %}
+                        <option value="{{ ma }}" {% if ma == 'vi' %}selected{% endif %}>{{ ten }}</option>
+                    {% endfor %}
                 </select>
                 <button type="button" class="fp-tr-btn ghost" onclick="daoChieuDich()">⇄ Đảo chiều</button>
                 <button type="button" class="fp-tr-btn primary" onclick="chayDichAnh({ force: true })">Dịch ngay</button>
@@ -241,7 +267,7 @@ html, body {
                 <textarea
                     id="vanBanDich"
                     class="fp-tr-textarea"
-                    placeholder="Nhập câu tiếng Anh, ngừng gõ là tự dịch..."
+                    placeholder="Nhập nội dung cần dịch, ngừng gõ là tự dịch..."
                     oninput="demKyTu()"
                 ></textarea>
                 <div class="fp-tr-foot">
@@ -302,20 +328,37 @@ function demKyTu() {
     }, 700);
 }
 
+function layTenNgonNgu(selectEl) {
+    const opt = selectEl.options[selectEl.selectedIndex];
+    return opt ? opt.textContent.trim() : selectEl.value;
+}
+
 function capNhatNhanNgonNgu() {
-    const huong = document.getElementById('huongDich').value;
-    const isEnToVi = huong === 'en_vi';
-    document.getElementById('nhanNguon').textContent = isEnToVi ? 'Tiếng Anh' : 'Tiếng Việt';
-    document.getElementById('nhanDich').textContent = isEnToVi ? 'Tiếng Việt' : 'Tiếng Anh';
-    document.getElementById('vanBanDich').placeholder = isEnToVi
-        ? 'Nhập câu tiếng Anh, ngừng gõ là tự dịch...'
-        : 'Nhập câu tiếng Việt, ngừng gõ là tự dịch...';
+    const srcSel = document.getElementById('ngonNguon');
+    const dstSel = document.getElementById('ngonDich');
+    const tenNguon = layTenNgonNgu(srcSel);
+    const tenDich = layTenNgonNgu(dstSel);
+
+    document.getElementById('nhanNguon').textContent = tenNguon;
+    document.getElementById('nhanDich').textContent = tenDich;
+    document.getElementById('vanBanDich').placeholder =
+        srcSel.value === 'auto'
+            ? `Nhập nội dung để tự nhận diện và dịch sang ${tenDich}...`
+            : `Nhập nội dung (${tenNguon}), ngừng gõ là tự dịch...`;
 }
 
 function daoChieuDich() {
     clearTimeout(_dichTimer);
-    const sel = document.getElementById('huongDich');
-    sel.value = sel.value === 'en_vi' ? 'vi_en' : 'en_vi';
+    const srcSel = document.getElementById('ngonNguon');
+    const dstSel = document.getElementById('ngonDich');
+    const oldSrc = srcSel.value;
+    const oldDst = dstSel.value;
+
+    const newSrc = oldDst;
+    const newDst = oldSrc === 'auto' ? 'vi' : oldSrc;
+
+    if ([...srcSel.options].some(o => o.value === newSrc)) srcSel.value = newSrc;
+    if ([...dstSel.options].some(o => o.value === newDst)) dstSel.value = newDst;
     capNhatNhanNgonNgu();
 
     const outEl = document.getElementById('ketQuaDich');
@@ -324,7 +367,7 @@ function daoChieuDich() {
         const oldOut = outEl.textContent;
         outEl.textContent = inEl.value;
         inEl.value = oldOut;
-        _lastDichKey = `${sel.value}::${inEl.value.trim()}`;
+        _lastDichKey = `${srcSel.value}->${dstSel.value}::${inEl.value.trim()}`;
         document.getElementById('demKyTu').textContent = `${inEl.value.length} ký tự`;
     } else if (inEl.value.trim()) {
         chayDichAnh({ force: true });
@@ -361,17 +404,26 @@ async function chayDichAnh(opts = {}) {
     const { tuDong = false, force = false } = opts;
     clearTimeout(_dichTimer);
 
-    const huong = document.getElementById('huongDich').value;
+    const nguon = document.getElementById('ngonNguon').value;
+    const dich = document.getElementById('ngonDich').value;
     const vanBan = (document.getElementById('vanBanDich').value || '').trim();
     const outEl = document.getElementById('ketQuaDich');
     const stEl = document.getElementById('trangThaiDich');
 
     if (!vanBan) {
-        if (!tuDong) hienToast('Hãy nhập câu cần dịch trước.');
+        if (!tuDong) hienToast('Hãy nhập nội dung cần dịch trước.');
         return;
     }
 
-    const key = `${huong}::${vanBan}`;
+    if (nguon === dich) {
+        _lastDichKey = `${nguon}->${dich}::${vanBan}`;
+        outEl.classList.remove('is-placeholder');
+        outEl.textContent = vanBan;
+        stEl.textContent = 'Cùng ngôn ngữ';
+        return;
+    }
+
+    const key = `${nguon}->${dich}::${vanBan}`;
     if (!force && tuDong && key === _lastDichKey) return;
 
     if (_dichAbort) _dichAbort.abort();
@@ -388,7 +440,7 @@ async function chayDichAnh(opts = {}) {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             signal: _dichAbort.signal,
-            body: JSON.stringify({ huong, van_ban: vanBan })
+            body: JSON.stringify({ nguon, dich, van_ban: vanBan })
         });
         const data = await res.json();
         if (data.ban_dich) {

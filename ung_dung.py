@@ -19,14 +19,17 @@ from co_so_du_lieu import ket_noi_db, khoi_tao_db
 from xu_ly_tai_lieu import trich_xuat_noi_dung, chia_nho_van_ban
 from xu_ly_ai import (
     tom_tat_tai_lieu, tra_loi_chatbot, tao_cau_hoi_trac_nghiem,
-    tro_chuyen_chung, tao_the_ghi_nho, dich_tieng_anh
+    tro_chuyen_chung, tao_the_ghi_nho, dich_tieng_anh,
+    dich_da_ngon_ngu, NGON_NGU_HO_TRO
 )
 
-load_dotenv("cai_dat.env")
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+load_dotenv(os.path.join(BASE_DIR, "cai_dat.env"))
+
 app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY", "foxpy_secret")
 
-THU_MUC_UPLOAD = os.path.abspath("tai_lieu_tai_len")
+THU_MUC_UPLOAD = os.path.join(BASE_DIR, "tai_lieu_tai_len")
 XEM_CACHE_DIR = os.path.join(THU_MUC_UPLOAD, ".xem_cache")
 os.makedirs(THU_MUC_UPLOAD, exist_ok=True)
 os.makedirs(XEM_CACHE_DIR, exist_ok=True)
@@ -565,6 +568,7 @@ def trang_chuc_nang(che_do, tieu_de):
         ds=ds,
         tl=tl,
         lich_su_chat=lich_su_chat,
+        ngon_ngu_ho_tro=NGON_NGU_HO_TRO,
     )
 
 
@@ -590,7 +594,7 @@ def trang_the_ghi_nho():
 @app.route("/dich-tieng-anh")
 @can_dang_nhap
 def trang_dich_tieng_anh():
-    return trang_chuc_nang("dich_anh", "Dịch tiếng Anh")
+    return trang_chuc_nang("dich_anh", "Dịch thuật")
 
 
 @app.route("/tom-tat")
@@ -698,6 +702,8 @@ def api_the_ghi_nho(tai_lieu_id):
 def api_dich_anh():
     du_lieu = request.json or {}
     huong = du_lieu.get("huong", "vi_en")
+    nguon = (du_lieu.get("nguon") or "").strip()
+    dich = (du_lieu.get("dich") or "").strip()
     van_ban = (du_lieu.get("van_ban") or "").strip()
     tai_lieu_id = du_lieu.get("tai_lieu_id")
 
@@ -711,7 +717,10 @@ def api_dich_anh():
     if not van_ban:
         return jsonify(loi="Hãy nhập nội dung hoặc chọn tài liệu cần dịch."), 400
     try:
-        ket_qua = dich_tieng_anh(van_ban, huong)
+        if dich:
+            ket_qua = dich_da_ngon_ngu(van_ban, nguon or "auto", dich)
+        else:
+            ket_qua = dich_tieng_anh(van_ban, huong)
     except Exception as e:
         return jsonify(loi=f"FoxPy chưa dịch được: {e}"), 500
     return jsonify({"ban_dich": ket_qua})

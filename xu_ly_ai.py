@@ -5,21 +5,28 @@ import time
 from dotenv import load_dotenv
 from google import genai
 
-load_dotenv("cai_dat.env")
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+load_dotenv(os.path.join(BASE_DIR, "cai_dat.env"))
 
-API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
-client = genai.Client(api_key=API_KEY) if API_KEY else None
+NGON_NGU_HO_TRO = {
+    "auto": "Tự động nhận diện",
+    "vi": "Tiếng Việt",
+    "en": "Tiếng Anh",
+    "ja": "Tiếng Nhật",
+    "ko": "Tiếng Hàn",
+    "zh": "Tiếng Trung (Giản thể)",
+    "fr": "Tiếng Pháp",
+    "de": "Tiếng Đức",
+    "es": "Tiếng Tây Ban Nha",
+    "th": "Tiếng Thái",
+}
 
-DEFAULT_MODELS = [
-    m.strip()
-    for m in [
-        os.getenv("GEMINI_MODEL", ""),
-        "gemini-3.5-flash-lite",
-        "gemini-2.5-flash-lite",
-        "gemini-2.0-flash",
-    ]
-    if m and m.strip()
-]
+
+def _lay_client():
+    api_key = (os.getenv("GEMINI_API_KEY") or "").strip()
+    if not api_key:
+        return None
+    return genai.Client(api_key=api_key)
 
 
 def _chuan_hoa_ten_model(ten):
@@ -27,6 +34,21 @@ def _chuan_hoa_ten_model(ten):
     if ten.startswith("models/"):
         ten = ten.split("/", 1)[1]
     return ten
+
+
+def _lay_danh_sach_model():
+    raw_models = [
+        os.getenv("GEMINI_MODEL", ""),
+        "gemini-3.5-flash-lite",
+        "gemini-2.5-flash-lite",
+        "gemini-2.0-flash",
+    ]
+    danh_sach = []
+    for m in raw_models:
+        cm = _chuan_hoa_ten_model(m)
+        if cm and cm not in danh_sach:
+            danh_sach.append(cm)
+    return danh_sach
 
 
 def _la_loi_tam_thoi(err_msg):
@@ -53,14 +75,11 @@ def _la_loi_khong_tim_thay(err_msg):
 
 
 def _goi_gemini(prompt):
+    client = _lay_client()
     if client is None:
-        raise RuntimeError("Chưa cấu hình GEMINI_API_KEY trong file cai_dat.env")
-    danh_sach_model = []
-    for m in DEFAULT_MODELS:
-        cm = _chuan_hoa_ten_model(m)
-        if cm and cm not in danh_sach_model:
-            danh_sach_model.append(cm)
+        raise RuntimeError("Chưa cấu hình GEMINI_API_KEY trong biến môi trường hoặc file cai_dat.env")
 
+    danh_sach_model = _lay_danh_sach_model()
     loi_cuoi = None
     for model_name in danh_sach_model:
         for attempt in range(2):
@@ -153,14 +172,20 @@ def tao_the_ghi_nho(noi_dung, so_the=6):
     return _tach_json(_goi_gemini(prompt))
 
 
-def dich_tieng_anh(van_ban, huong="vi_en"):
+def dich_da_ngon_ngu(van_ban, nguon="auto", dich="vi"):
     doan = (van_ban or "")[:14000]
-    if huong == "en_vi":
-        huong_text = "tiếng Anh sang tiếng Việt"
+    ma_nguon = (nguon or "auto").strip().lower()
+    ma_dich = (dich or "vi").strip().lower()
+    ten_dich = NGON_NGU_HO_TRO.get(ma_dich, ma_dich or "Tiếng Việt")
+
+    if ma_nguon in ("auto", ""):
+        chi_dan = f"Tự động nhận diện ngôn ngữ gốc của đoạn văn sau và dịch chính xác sang {ten_dich}."
     else:
-        huong_text = "tiếng Việt sang tiếng Anh"
+        ten_nguon = NGON_NGU_HO_TRO.get(ma_nguon, ma_nguon)
+        chi_dan = f"Dịch chính xác đoạn văn sau từ {ten_nguon} sang {ten_dich}."
+
     prompt = (
-        f"Dịch chính xác đoạn văn sau từ {huong_text}. "
+        f"{chi_dan} "
         "Chỉ xuất ra DUY NHẤT bản dịch thuần, không chào hỏi, không giải thích, "
         "không mở ngoặc, không dùng dấu ngoặc kép hay markdown.\n\n"
         f"{doan}"
@@ -169,6 +194,15 @@ def dich_tieng_anh(van_ban, huong="vi_en"):
     kq = re.sub(r"^```[a-zA-Z]*\s*|\s*```$", "", kq).strip()
     kq = kq.strip('"').strip("'").strip()
     return kq
+
+
+def dich_tieng_anh(van_ban, huong="vi_en"):
+    if huong == "en_vi":
+        return dich_da_ngon_ngu(van_ban, "en", "vi")
+    if "_" in (huong or ""):
+        parts = huong.split("_", 1)
+        return dich_da_ngon_ngu(van_ban, parts[0], parts[1])
+    return dich_da_ngon_ngu(van_ban, "vi", "en")
 
 
 def tro_chuyen_chung(cau_hoi, lich_su=None):
