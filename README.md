@@ -1,98 +1,96 @@
-# 🦊 AI Study Assistant — FoxPy
+# 🦊 FoxPy – Trợ lý học tập AI (AI Study Assistant)
 
-Hệ thống web trợ lý học tập thông minh tích hợp AI, hỗ trợ quản lý tài liệu, tra cứu/tóm tắt nội dung, dịch thuật, thẻ ghi nhớ, bình luận trao đổi và trò chuyện học tập.
+Website giúp sinh viên tự học từ tài liệu PDF, Word, TXT: lưu trữ và chia sẻ tài liệu, tóm tắt, hỏi đáp, làm trắc nghiệm, ôn thẻ ghi nhớ và dịch thuật.
 
-## 📌 Thông tin sinh viên thực hiện
+**🔗 Demo:** https://foxpy-study.onrender.com
+
+> Demo dùng gói miễn phí của Render: lần truy cập đầu có thể chờ khoảng 1 phút. Dữ liệu mới tạo trên web sẽ mất khi máy chủ khởi động lại.
+
+## Thông tin sinh viên
 * **Họ và tên:** Đặng Trần Bích Ngân
 * **MSSV:** 237183
-* **Lớp:** DH23TIN09 — Khoa Công nghệ Thông tin
+* **Lớp:** DH23TIN09 – Khoa Công nghệ Thông tin
 * **Trường:** Đại học Nam Cần Thơ (DNC)
-* **Repository:** https://github.com/s237183-blip/AI-Study-Assistant
 
-## 🚀 Giới thiệu đề tài
-Xây dựng hệ thống web tích hợp AI giúp tối ưu quá trình tự học từ tài liệu (PDF, Word, TXT). Hệ thống hỗ trợ quản lý kho tài liệu, chia đoạn nội dung, tóm tắt, hỏi đáp, tạo câu hỏi trắc nghiệm, thẻ ghi nhớ, dịch tiếng Anh và thảo luận theo từng tài liệu.
+## Chức năng chính
+* **Tài khoản:** đăng ký, đăng nhập, đăng xuất, đổi mật khẩu.
+* **Kho tài liệu:** đăng, tìm kiếm, lọc theo thời gian, xem trực tiếp, tải về, xóa tài liệu của mình.
+* **Thảo luận:** bình luận và trả lời theo từng tài liệu, khách được bình luận ẩn danh.
+* **Tóm tắt:** ngắn gọn, chi tiết hoặc gạch đầu dòng.
+* **Hỏi đáp theo tài liệu:** tìm đoạn liên quan (theo từ khóa) trong toàn bộ tài liệu, lưu lịch sử trò chuyện.
+* **Trắc nghiệm:** chọn số câu và độ khó, nộp bài chấm điểm, tạo đề khác, xem lại 5 lần làm gần nhất.
+* **Thẻ ghi nhớ:** tạo bằng AI hoặc nhập tay, lật và trộn thẻ.
+* **Dịch thuật:** dịch đa ngôn ngữ, tự nhận diện ngôn ngữ nguồn.
+* **Trợ lý FoxPy AI:** khung trò chuyện ở góc màn hình.
 
-## ✨ Chức năng chính
-* Đăng ký, đăng nhập và quản lý phiên người dùng.
-* Tải tài liệu học tập vào `tai_lieu_tai_len/`, trích xuất và phân đoạn nội dung (`doan_van_ban`), lưu ghi chú và xem tài liệu trực tiếp.
-* Trợ lý AI hỗ trợ tóm tắt, giải thích, hỏi đáp theo tài liệu và lưu lịch sử trò chuyện (`lich_su_chat`).
-* Ôn tập bằng thẻ ghi nhớ và câu hỏi trắc nghiệm.
-* Hỗ trợ dịch tiếng Anh phục vụ đọc hiểu tài liệu.
-* Bình luận và phản hồi theo từng tài liệu (`binh_luan`, phân cấp qua `cha_id`).
+Các chức năng AI yêu cầu đăng nhập và dùng tài liệu do chính bạn tải lên.
 
-## 🛠️ Công nghệ sử dụng
-* **Backend:** Python, Flask
-* **Cơ sở dữ liệu:** SQLite (`foxpy_dulieu.db`)
-* **Frontend:** HTML, CSS (`static/giao_dien.css`), JavaScript
-* **AI:** Google Gemini API (`xu_ly_ai.py`)
-* **Xử lý tài liệu:** `xu_ly_tai_lieu.py`
+## Công nghệ
+| Phần | Công nghệ |
+| --- | --- |
+| Máy chủ | Python, Flask, Gunicorn |
+| Cơ sở dữ liệu | SQLite |
+| Giao diện | HTML, CSS, JavaScript |
+| AI | Google Gemini API (`google-genai`) |
+| Đọc tài liệu | `pypdf`, `python-docx`; xem DOCX bằng `docx-preview` (cần Internet) |
 
-## 🗄️ Cơ sở dữ liệu
+## Cấu trúc mã nguồn
+| Tệp / thư mục | Nhiệm vụ |
+| --- | --- |
+| `ung_dung.py` | Khởi chạy ứng dụng, định tuyến, xử lý nghiệp vụ |
+| `co_so_du_lieu.py` | Kết nối và khởi tạo SQLite |
+| `xu_ly_tai_lieu.py` | Trích xuất và chia đoạn văn bản |
+| `xu_ly_ai.py` | Gọi Gemini: tóm tắt, hỏi đáp, trắc nghiệm, thẻ, dịch |
+| `tao_bai_mau.py` | Tạo dữ liệu mẫu |
+| `templates/`, `static/` | Giao diện và hình ảnh |
+| `tai_lieu_tai_len/` | Tệp người dùng tải lên |
 
-| Bảng | Nội dung lưu trữ | Ghi chú |
-| --- | --- | --- |
-| `nguoi_dung` | Tài khoản và hồ sơ người dùng | Xác thực và quản lý phiên |
-| `tai_lieu` | Thông tin tài liệu, đường dẫn tệp, ghi chú | Liên kết với `tai_lieu_tai_len/` |
-| `doan_van_ban` | Các đoạn văn bản trích xuất | Phục vụ tra cứu và xử lý nội dung |
-| `lich_su_chat` | Lịch sử trao đổi với trợ lý AI | Lưu theo người dùng |
-| `ket_qua_trac_nghiem` | Kết quả làm trắc nghiệm | Dự kiến dùng để theo dõi tiến độ |
-| `binh_luan` | Bình luận và phản hồi | Hỗ trợ phản hồi lồng nhau |
+## Cơ sở dữ liệu
+| Bảng | Nội dung |
+| --- | --- |
+| `nguoi_dung` | Tài khoản, mật khẩu đã băm |
+| `tai_lieu` | Thông tin tài liệu và nội dung trích xuất |
+| `doan_van_ban` | Các đoạn văn bản của tài liệu |
+| `lich_su_chat` | Lịch sử hỏi đáp theo người dùng |
+| `ket_qua_trac_nghiem` | Điểm và chi tiết từng lần làm bài |
+| `binh_luan` | Bình luận và phản hồi (`cha_id`) |
 
-## 🗂️ Cấu trúc thư mục
-* `ung_dung.py`: Khởi chạy ứng dụng web và định tuyến.
-* `co_so_du_lieu.py`: Kết nối, khởi tạo và thao tác SQLite.
-* `xu_ly_ai.py`: Gọi AI, tóm tắt và hỏi đáp.
-* `xu_ly_tai_lieu.py`: Đọc, trích xuất và phân đoạn tài liệu.
-* `tao_bai_mau.py`: Tạo dữ liệu mẫu.
-* `thu_vien.txt`: Danh sách thư viện Python.
-* `static/`: CSS và hình ảnh giao diện.
-* `templates/`: Các giao diện HTML.
-* `tai_lieu_tai_len/`: Tài liệu đã tải lên.
-
-## ⚙️ Cài đặt và chạy trên máy 
-
-**Yêu cầu:** Python 3.10 trở lên, Git (hoặc tải ZIP), có Internet để cài thư viện và dùng AI. LibreOffice là tùy chọn, giúp xem file Word đẹp hơn.
-
-### Bước 1. Tải mã nguồn
+## Cài đặt và chạy trên máy (Windows)
+**Yêu cầu:** Python 3.10 trở lên, Git, có Internet.
 
 ```powershell
 git clone https://github.com/s237183-blip/AI-Study-Assistant.git
 cd AI-Study-Assistant
-```
-
-Hoặc trên GitHub bấm **Code → Download ZIP**, giải nén rồi mở PowerShell tại thư mục dự án.
-
-### Bước 2. Cài thư viện
-
-```powershell
 py -3 -m venv venv
 .\venv\Scripts\Activate.ps1
 pip install -r thu_vien.txt
 ```
 
-### Bước 3. Cấu hình API key
-
-Tạo API key tại https://aistudio.google.com/apikey, sau đó tạo file `cai_dat.env` ở thư mục gốc dự án:
+Tạo API key tại https://aistudio.google.com/apikey, rồi tạo file `cai_dat.env` ở thư mục gốc:
 
 ```env
-SECRET_KEY=doi_thanh_chuoi_bi_mat_dai_va_ngau_nhien
-GEMINI_API_KEY=dan_api_key_vao_day
+SECRET_KEY=chuoi_bi_mat_dai_va_ngau_nhien
+GEMINI_API_KEY=api_key_cua_ban
 ```
 
-Không có API key, web vẫn chạy (quản lý tài liệu, bình luận), chỉ các chức năng AI không dùng được.
-
-### Bước 4. Chạy ứng dụng
+Chạy ứng dụng và mở http://127.0.0.1:5000:
 
 ```powershell
 python ung_dung.py
 ```
 
-Mở http://127.0.0.1:5000, đăng ký tài khoản mới rồi đăng nhập. Cơ sở dữ liệu `foxpy_dulieu.db` đã có sẵn, không cần cài máy chủ CSDL.
+Không có API key, web vẫn chạy, chỉ các chức năng AI không dùng được.
 
-### Nếu gặp lỗi
+**Lỗi thường gặp**
 * Lệnh `py` không chạy: thử `python -m venv venv`.
 * PowerShell chặn kích hoạt venv: chạy `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` rồi kích hoạt lại.
 
-## 🔒 Lưu ý bảo mật
-* Không commit `cai_dat.env`, API key, `venv/`, `__pycache__/` hoặc file sao lưu `*.db.bak`.
-* Kiểm tra kỹ các tệp trong `tai_lieu_tai_len/` trước khi để repository ở chế độ Public.
+## Triển khai trên Render
+| Mục | Giá trị |
+| --- | --- |
+| Build Command | `pip install -r thu_vien.txt` |
+| Start Command | `gunicorn ung_dung:app --timeout 120` |
+| Biến môi trường | `GEMINI_API_KEY`, `SECRET_KEY`, `PYTHON_VERSION=3.12.8` |
+
+## Bảo mật
+Không đưa `cai_dat.env`, API key, `venv/` hoặc `__pycache__/` lên GitHub.
