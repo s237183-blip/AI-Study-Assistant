@@ -1,5 +1,6 @@
 import json
 import math
+import random
 import os
 import re
 import time
@@ -197,13 +198,29 @@ def tra_loi_chatbot(cau_hoi, cac_doan):
     return _goi_gemini(prompt)
 
 
-def tao_cau_hoi_trac_nghiem(noi_dung, so_cau=5, do_kho="trung bình"):
-    doan = (noi_dung or "")[:16000]
+def _lay_mau(noi_dung, toi_da=16000, co_khuc=2000):
+    """Tài liệu dài thì lấy ngẫu nhiên nhiều khúc, để mỗi đề hỏi phần khác nhau."""
+    noi_dung = noi_dung or ""
+    if len(noi_dung) <= toi_da:
+        return noi_dung
+    khuc = [noi_dung[i:i + co_khuc] for i in range(0, len(noi_dung), co_khuc)]
+    chon = sorted(random.sample(range(len(khuc)), toi_da // co_khuc))
+    return "\n...\n".join(khuc[i] for i in chon)
+
+
+def tao_cau_hoi_trac_nghiem(noi_dung, so_cau=5, do_kho="trung bình", tranh=None):
+    doan = _lay_mau(noi_dung, toi_da=15900)
+    yeu_cau_moi = ""
+    if tranh:
+        yeu_cau_moi = (
+            "Hãy hỏi về các ý KHÁC, không lặp lại hay diễn đạt lại những câu đã hỏi sau:\n- "
+            + "\n- ".join(tranh) + "\n\n"
+        )
     prompt = (
         f"Tạo {so_cau} câu hỏi trắc nghiệm mức độ {do_kho} dựa trên tài liệu sau. "
         "Trả về DUY NHẤT một JSON array hợp lệ theo cấu trúc:\n"
         '[{"cau_hoi":"...","lua_chon":{"A":"...","B":"...","C":"...","D":"..."},"dap_an":"A","giai_thich":"..."}]\n\n'
-        f"Tài liệu:\n{doan}"
+        f"{yeu_cau_moi}Tài liệu:\n{doan}"
     )
     return _tach_json(_goi_gemini(prompt))
 

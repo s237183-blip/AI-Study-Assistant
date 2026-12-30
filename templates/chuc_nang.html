@@ -328,13 +328,7 @@ html, body {
                     <div id="ketQuaTracNghiem"></div>
                     <div style="margin-top:16px">
                         <b>Lịch sử làm bài (5 lần gần nhất)</b>
-                        <ul id="lichSuDiem" style="margin:8px 0 0;padding-left:20px;line-height:1.8">
-                            {% for kq in lich_su_diem %}
-                                <li>{{ kq.luc }}: đúng {{ kq.so_cau_dung }}/{{ kq.tong_so_cau }} câu</li>
-                            {% else %}
-                                <li class="chua-co">Chưa có lần làm bài nào.</li>
-                            {% endfor %}
-                        </ul>
+                        <ul id="lichSuDiem" style="margin:8px 0 0;padding-left:0;list-style:none"></ul>
                     </div>
 
                 {% elif che_do == 'the_ghi_nho' %}
@@ -395,6 +389,11 @@ const TL_ID = {{ tl.id if tl else 'null' }};
 let QUIZ_DATA = [];
 let QUIZ_PICKS = {};
 let QUIZ_DA_LUU = false;
+let QUIZ_XONG = false;       // đã nộp bài
+let QUIZ_XEM_LAI = '';       // nhãn khi đang xem lại bài cũ
+let CAU_DA_HOI = [];
+let LICH_SU = {{ (lich_su_diem or []) | tojson }};
+CAU_DA_HOI = LICH_SU.flatMap(kq => kq.chi_tiet.map(q => q.cau_hoi));
 
 function escHtml(str) {
     return String(str ?? '').replace(/[&<>"']/g, s => ({
@@ -443,10 +442,9 @@ function tinhDiemQuiz() {
     let dung = 0, daLam = 0;
     QUIZ_DATA.forEach((q, idx) => {
         const pick = QUIZ_PICKS[idx];
-        const dapAn = String(q.dap_an || '').trim().toUpperCase();
         if (pick) {
             daLam++;
-            if (pick === dapAn) dung++;
+            if (pick === String(q.dap_an || '').trim().toUpperCase()) dung++;
         }
     });
     return { dung, daLam, tong: QUIZ_DATA.length };
@@ -458,112 +456,117 @@ function renderQuiz() {
         el.innerHTML = '<div class="fp-msg bot">Không có câu hỏi hợp lệ.</div>';
         return;
     }
-
     const prevFrame = el.querySelector('.fp-quiz-frame');
     const prevScroll = prevFrame ? prevFrame.scrollTop : 0;
-
     const { dung, daLam, tong } = tinhDiemQuiz();
-    let cardsHtml = '';
 
-    QUIZ_DATA.forEach((q, idx) => {
+    const cards = QUIZ_DATA.map((q, idx) => {
         const opts = q.lua_chon || {};
         const dapAn = String(q.dap_an || '').trim().toUpperCase();
         const pick = QUIZ_PICKS[idx] || '';
-        const daCham = Boolean(pick);
-
-        let optsHtml = '';
-        ['A', 'B', 'C', 'D'].forEach(key => {
-            if (!(key in opts)) return;
-            let cls = 'fp-opt-btn';
-            if (daCham) {
+        const optsHtml = ['A', 'B', 'C', 'D'].filter(key => key in opts).map(key => {
+            let cls = 'fp-opt-btn', style = '';
+            if (QUIZ_XONG) {
                 if (key === dapAn) cls += ' is-correct';
                 else if (key === pick) cls += ' is-wrong';
+            } else if (key === pick) {
+                style = 'outline:2px solid #0f766e;background:#e6f6f4';
             }
-            optsHtml += `
-                <button type="button" class="${cls}" onclick="chonDapAnQuiz(${idx}, '${key}')">
-                    <span class="fp-opt-key">${key}</span>
-                    <span>${escHtml(opts[key])}</span>
-                </button>
-            `;
-        });
+            return `<button type="button" class="${cls}" style="${style}" onclick="chonDapAnQuiz(${idx}, '${key}')">
+                <span class="fp-opt-key">${key}</span><span>${escHtml(opts[key])}</span></button>`;
+        }).join('');
 
-        let fbHtml = `<div class="fp-quiz-fb"></div>`;
-        if (daCham) {
-            const isOk = pick === dapAn;
-            fbHtml = `
-                <div class="fp-quiz-fb ${isOk ? 'ok' : 'bad'}">
-                    <b>${isOk ? 'Chính xác!' : `Chưa đúng — đáp án đúng là ${dapAn}.`}</b>
-                    ${q.giai_thich ? `<div style="margin-top:4px">${escHtml(q.giai_thich)}</div>` : ''}
-                </div>
-            `;
+        let fb = '';
+        if (QUIZ_XONG) {
+            const ok = pick === dapAn;
+            const loiNhan = ok ? 'Chính xác!' : `${pick ? 'Chưa đúng' : 'Chưa trả lời'} — đáp án đúng là ${escHtml(dapAn)}.`;
+            fb = `<div class="fp-quiz-fb ${ok ? 'ok' : 'bad'}"><b>${loiNhan}</b>
+                ${q.giai_thich ? `<div style="margin-top:4px">${escHtml(q.giai_thich)}</div>` : ''}</div>`;
         }
+        return `<div class="fp-quiz-card">
+            <div class="fp-quiz-q">Câu ${idx + 1}. ${escHtml(q.cau_hoi || '')}</div>
+            <div class="fp-quiz-opts">${optsHtml}</div>${fb}</div>`;
+    }).join('');
 
-        cardsHtml += `
-            <div class="fp-quiz-card">
-                <div class="fp-quiz-q">Câu ${idx + 1}. ${escHtml(q.cau_hoi || '')}</div>
-                <div class="fp-quiz-opts">${optsHtml}</div>
-                ${fbHtml}
-            </div>
-        `;
-    });
-
+    const diem = QUIZ_XONG ? `Kết quả: đúng ${dung}/${tong} câu` : `Đã chọn: ${daLam}/${tong} câu`;
+    const nut = (nhan, ham) => `<button type="button" class="fp-btn-ghost" onclick="${ham}()">${nhan}</button>`;
     el.innerHTML = `
         <div class="fp-quiz-frame">
             <div class="fp-quiz-summary">
-                <div class="fp-quiz-score">Đã làm: ${daLam}/${tong} · Đúng: ${dung}/${tong}</div>
+                <div class="fp-quiz-score">${QUIZ_XEM_LAI ? escHtml(QUIZ_XEM_LAI) + ' · ' : ''}${diem}</div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap">
-                    <button type="button" class="fp-btn-ghost" onclick="chamTatCaQuiz()">Chấm toàn bộ</button>
-                    <button type="button" class="fp-btn-ghost" onclick="lamLaiQuiz()">Làm lại</button>
+                    ${QUIZ_XONG ? nut('Làm lại', 'lamLaiQuiz') : nut('Nộp bài', 'nopBaiQuiz')}
+                    ${nut('Đề khác', 'taoTracNghiem')}
                 </div>
             </div>
-            ${cardsHtml}
-        </div>
-    `;
-
+            ${cards}
+            ${QUIZ_XONG ? '' : '<button type="button" class="fp-btn-teal" onclick="nopBaiQuiz()">Xong, nộp bài</button>'}
+        </div>`;
     const nextFrame = el.querySelector('.fp-quiz-frame');
     if (nextFrame) nextFrame.scrollTop = prevScroll;
 }
 
-async function luuKetQuaQuiz() {
-    const { dung, daLam, tong } = tinhDiemQuiz();
-    if (QUIZ_DA_LUU || !tong || daLam < tong) return;
-    QUIZ_DA_LUU = true;  // mỗi đề chỉ lưu lần làm đầu tiên
-    try {
-        const res = await fetch(`/api/luu-ket-qua/${TL_ID}`, {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({ so_cau_dung: dung, tong_so_cau: tong })
-        });
-        if (!res.ok) return;
-        const ds = document.getElementById('lichSuDiem');
-        ds.querySelector('.chua-co')?.remove();
-        ds.insertAdjacentHTML('afterbegin', `<li>Vừa xong: đúng ${dung}/${tong} câu</li>`);
-        while (ds.children.length > 5) ds.lastElementChild.remove();
-    } catch (e) {
-        console.warn('Chưa lưu được kết quả', e);
-    }
-}
-
 function chonDapAnQuiz(idx, key) {
-    if (QUIZ_PICKS[idx]) return;  // đã chọn thì không đổi đáp án
+    if (QUIZ_XONG) return;  // nộp rồi thì không đổi đáp án
     QUIZ_PICKS[idx] = key;
     renderQuiz();
-    luuKetQuaQuiz();
 }
 
-function chamTatCaQuiz() {
-    QUIZ_DATA.forEach((q, idx) => {
-        if (!QUIZ_PICKS[idx]) {
-            QUIZ_PICKS[idx] = '__SKIP__';  // bỏ trống = sai, chỉ hiện đáp án
-        }
-    });
+function nopBaiQuiz() {
+    const { daLam, tong } = tinhDiemQuiz();
+    if (daLam < tong && !confirm(`Bạn còn ${tong - daLam} câu chưa chọn. Vẫn nộp bài?`)) return;
+    QUIZ_XONG = true;
     renderQuiz();
     luuKetQuaQuiz();
 }
 
 function lamLaiQuiz() {
     QUIZ_PICKS = {};
+    QUIZ_XONG = false;
+    QUIZ_XEM_LAI = '';
     renderQuiz();
+}
+
+function renderLichSu() {
+    const ds = document.getElementById('lichSuDiem');
+    if (!ds) return;
+    ds.innerHTML = LICH_SU.length ? LICH_SU.map((kq, i) => `
+        <li style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0">
+            <span>${escHtml(kq.luc)}: đúng ${Number(kq.so_cau_dung)}/${Number(kq.tong_so_cau)} câu</span>
+            ${kq.chi_tiet.length ? `<button type="button" class="fp-btn-ghost" onclick="xemLaiQuiz(${i})">Xem lại</button>` : ''}
+        </li>`).join('') : '<li>Chưa có lần làm bài nào.</li>';
+}
+
+function xemLaiQuiz(i) {
+    const kq = LICH_SU[i];
+    QUIZ_DATA = kq.chi_tiet;
+    QUIZ_PICKS = {};
+    kq.chi_tiet.forEach((q, idx) => { if (q.chon) QUIZ_PICKS[idx] = q.chon; });
+    QUIZ_XONG = true;
+    QUIZ_DA_LUU = true;  // làm lại bài cũ thì không lưu thêm
+    QUIZ_XEM_LAI = 'Xem lại ' + kq.luc;
+    renderQuiz();
+    document.getElementById('ketQuaTracNghiem').scrollIntoView({ behavior: 'smooth' });
+}
+
+async function luuKetQuaQuiz() {
+    if (QUIZ_DA_LUU) return;
+    QUIZ_DA_LUU = true;  // mỗi đề chỉ lưu lần làm đầu tiên
+    const chiTiet = QUIZ_DATA.map((q, idx) => ({ ...q, chon: QUIZ_PICKS[idx] || '' }));
+    const { dung, tong } = tinhDiemQuiz();
+    try {
+        const res = await fetch(`/api/luu-ket-qua/${TL_ID}`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ chi_tiet: chiTiet })
+        });
+        if (!res.ok) return;
+        LICH_SU.unshift({ luc: 'Vừa xong', so_cau_dung: dung, tong_so_cau: tong, chi_tiet: chiTiet });
+        LICH_SU = LICH_SU.slice(0, 5);
+        renderLichSu();
+    } catch (e) {
+        console.warn('Chưa lưu được kết quả', e);
+    }
 }
 
 async function taoTracNghiem() {
@@ -575,7 +578,8 @@ async function taoTracNghiem() {
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({
             so_cau: Number(document.getElementById('soCau').value || 5),
-            do_kho: document.getElementById('doKho').value
+            do_kho: document.getElementById('doKho').value,
+            tranh: CAU_DA_HOI.slice(-40)
         })
     });
     const data = await res.json();
@@ -584,10 +588,15 @@ async function taoTracNghiem() {
         return;
     }
     QUIZ_DATA = Array.isArray(data.cau_hoi) ? data.cau_hoi : [];
+    CAU_DA_HOI.push(...QUIZ_DATA.map(q => q.cau_hoi));
     QUIZ_PICKS = {};
+    QUIZ_XONG = false;
     QUIZ_DA_LUU = false;
+    QUIZ_XEM_LAI = '';
     renderQuiz();
 }
+
+renderLichSu();
 
 async function taoTheGhiNho() {
     if (!TL_ID) return;

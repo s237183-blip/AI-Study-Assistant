@@ -82,6 +82,7 @@ def khoi_tao_db():
             FOREIGN KEY (nguoi_dung_id) REFERENCES nguoi_dung(id)
         )
     """)
+    _them_cot_neu_thieu(c, "ket_qua_trac_nghiem", "chi_tiet", "TEXT")
 
     c.execute("""
         CREATE TABLE IF NOT EXISTS binh_luan (

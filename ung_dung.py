@@ -1,3 +1,4 @@
+import json
 import hashlib
 import html
 import os
@@ -565,11 +566,14 @@ def trang_chuc_nang(che_do, tieu_de):
                 (tl_id, user_id),
             ).fetchall()
             lich_su_diem = conn.execute(
-                "SELECT so_cau_dung, tong_so_cau, datetime(thoi_gian, '+7 hours') AS luc "
+                "SELECT so_cau_dung, tong_so_cau, chi_tiet, datetime(thoi_gian, '+7 hours') AS luc "
                 "FROM ket_qua_trac_nghiem WHERE tai_lieu_id = ? AND nguoi_dung_id = ? "
                 "ORDER BY id DESC LIMIT 5",
                 (tl_id, user_id),
             ).fetchall()
+            lich_su_diem = [
+                {**dict(r), "chi_tiet": json.loads(r["chi_tiet"] or "[]")} for r in lich_su_diem
+            ]
     conn.close()
 
     if che_do == "the_ghi_nho":
@@ -693,7 +697,9 @@ def api_tao_trac_nghiem(tai_lieu_id):
     if not tl:
         return jsonify(loi="Không tìm thấy tài liệu."), 404
     try:
-        bo_cau_hoi = tao_cau_hoi_trac_nghiem(tl["noi_dung_text"], so_cau, do_kho)
+        tranh = du_lieu.get("tranh")
+        tranh = [str(x)[:200] for x in tranh[-40:]] if isinstance(tranh, list) else []
+        bo_cau_hoi = tao_cau_hoi_trac_nghiem(tl["noi_dung_text"], so_cau, do_kho, tranh)
     except Exception as e:
         return jsonify(loi=f"FoxPy chưa tạo được đề: {e}"), 500
     return jsonify({"cau_hoi": bo_cau_hoi})
@@ -703,18 +709,27 @@ def api_tao_trac_nghiem(tai_lieu_id):
 @can_dang_nhap
 def api_luu_ket_qua(tai_lieu_id):
     du_lieu = request.get_json(silent=True) or {}
-    so_cau_dung = du_lieu.get("so_cau_dung")
-    tong_so_cau = du_lieu.get("tong_so_cau")
-    if not (isinstance(so_cau_dung, int) and isinstance(tong_so_cau, int)
-            and 0 <= so_cau_dung <= tong_so_cau and 1 <= tong_so_cau <= 20):
+    cac_cau = du_lieu.get("chi_tiet")
+    if not (isinstance(cac_cau, list) and 1 <= len(cac_cau) <= 20
+            and all(isinstance(q, dict) and isinstance(q.get("lua_chon"), dict) for q in cac_cau)):
         return jsonify(loi="Kết quả không hợp lệ."), 400
+    chi_tiet = [{
+        "cau_hoi": str(q.get("cau_hoi", ""))[:1000],
+        "lua_chon": {k: str(q["lua_chon"][k])[:500] for k in "ABCD" if k in q["lua_chon"]},
+        "dap_an": str(q.get("dap_an", "")).strip().upper()[:1],
+        "giai_thich": str(q.get("giai_thich", ""))[:1000],
+        "chon": str(q.get("chon", ""))[:1],
+    } for q in cac_cau]
+    tong_so_cau = len(chi_tiet)
+    so_cau_dung = sum(1 for q in chi_tiet if q["chon"] and q["chon"] == q["dap_an"])
     conn = ket_noi_db()
     if not conn.execute("SELECT 1 FROM tai_lieu WHERE id = ?", (tai_lieu_id,)).fetchone():
         conn.close()
         return jsonify(loi="Không tìm thấy tài liệu."), 404
     conn.execute(
-        "INSERT INTO ket_qua_trac_nghiem (tai_lieu_id, nguoi_dung_id, so_cau_dung, tong_so_cau) VALUES (?, ?, ?, ?)",
-        (tai_lieu_id, session["user_id"], so_cau_dung, tong_so_cau),
+        "INSERT INTO ket_qua_trac_nghiem (tai_lieu_id, nguoi_dung_id, so_cau_dung, tong_so_cau, chi_tiet) "
+        "VALUES (?, ?, ?, ?, ?)",
+        (tai_lieu_id, session["user_id"], so_cau_dung, tong_so_cau, json.dumps(chi_tiet, ensure_ascii=False)),
     )
     conn.commit()
     conn.close()
