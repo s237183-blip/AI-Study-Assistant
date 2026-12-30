@@ -541,16 +541,23 @@ def mo_tep_goc(tai_lieu_id):
 
 
 def trang_chuc_nang(che_do, tieu_de):
+    user_id = session["user_id"]
     conn = ket_noi_db()
-    ds = conn.execute("SELECT id, tieu_de, mon_hoc FROM tai_lieu ORDER BY id DESC").fetchall()
+    ds = conn.execute(
+        "SELECT id, tieu_de, mon_hoc FROM tai_lieu WHERE nguoi_dung_id = ? ORDER BY id DESC",
+        (user_id,),
+    ).fetchall()
     tl, lich_su_chat = None, []
     tl_id = request.args.get("tai_lieu", type=int)
     if tl_id:
-        tl = conn.execute("SELECT * FROM tai_lieu WHERE id = ?", (tl_id,)).fetchone()
+        tl = conn.execute(
+            "SELECT * FROM tai_lieu WHERE id = ? AND nguoi_dung_id = ?",
+            (tl_id, user_id),
+        ).fetchone()
         if tl:
             lich_su_chat = conn.execute(
                 "SELECT * FROM lich_su_chat WHERE tai_lieu_id = ? AND nguoi_dung_id = ? ORDER BY id ASC",
-                (tl_id, session["user_id"]),
+                (tl_id, user_id),
             ).fetchall()
     conn.close()
 
