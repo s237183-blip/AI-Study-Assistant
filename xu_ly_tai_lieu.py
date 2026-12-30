@@ -15,7 +15,18 @@ def trich_xuat_noi_dung(duong_dan):
 
     elif duoi_file == ".docx":
         doc = Document(duong_dan)
-        van_ban = "\n".join([p.text for p in doc.paragraphs if p.text.strip()])
+        cac_dong = [p.text for p in doc.paragraphs if p.text.strip()]
+        # Đọc thêm chữ nằm trong bảng
+        for bang in doc.tables:
+            for hang in bang.rows:
+                o_chu = []
+                for o in hang.cells:
+                    chu = o.text.strip()
+                    if chu and chu not in o_chu:
+                        o_chu.append(chu)
+                if o_chu:
+                    cac_dong.append(" | ".join(o_chu))
+        van_ban = "\n".join(cac_dong)
 
     elif duoi_file == ".txt":
         with open(duong_dan, "r", encoding="utf-8", errors="ignore") as f:

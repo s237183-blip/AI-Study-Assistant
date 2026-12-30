@@ -125,7 +125,12 @@ def luu_tai_lieu_vao_db(nguoi_dung_id, tieu_de, mon_hoc, file, ghi_chu=""):
     duong_dan = os.path.join(THU_MUC_UPLOAD, ten_luu)
     file.save(duong_dan)
 
-    noi_dung = trich_xuat_noi_dung(duong_dan)
+    try:
+        noi_dung = trich_xuat_noi_dung(duong_dan)
+    except Exception:
+        if os.path.exists(duong_dan):
+            os.remove(duong_dan)
+        return None, "File bị hỏng hoặc không đúng định dạng, vui lòng chọn file khác."
     if not noi_dung:
         if os.path.exists(duong_dan):
             os.remove(duong_dan)

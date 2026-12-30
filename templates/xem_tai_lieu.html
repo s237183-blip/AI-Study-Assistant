@@ -75,7 +75,7 @@
             </div>
             <div class="fp-view-actions">
                 <a href="{{ url_for('kho_tai_lieu') }}" class="fp-vbtn">← Quay lại</a>
-                {% if session.get('user_id') %}
+                {% if session.get('user_id') == tl.nguoi_dung_id %}
                     <a href="{{ url_for('hoc_tap_ai', tai_lieu_id=tl.id) }}" class="fp-vbtn ai">Học AI</a>
                 {% endif %}
                 {% if tl.duong_dan %}
