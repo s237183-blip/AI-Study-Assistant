@@ -552,7 +552,7 @@ def trang_chuc_nang(che_do, tieu_de):
         "SELECT id, tieu_de, mon_hoc FROM tai_lieu WHERE nguoi_dung_id = ? ORDER BY id DESC",
         (user_id,),
     ).fetchall()
-    tl, lich_su_chat = None, []
+    tl, lich_su_chat, lich_su_diem = None, [], []
     tl_id = request.args.get("tai_lieu", type=int)
     if tl_id:
         tl = conn.execute(
@@ -562,6 +562,12 @@ def trang_chuc_nang(che_do, tieu_de):
         if tl:
             lich_su_chat = conn.execute(
                 "SELECT * FROM lich_su_chat WHERE tai_lieu_id = ? AND nguoi_dung_id = ? ORDER BY id ASC",
+                (tl_id, user_id),
+            ).fetchall()
+            lich_su_diem = conn.execute(
+                "SELECT so_cau_dung, tong_so_cau, datetime(thoi_gian, '+7 hours') AS luc "
+                "FROM ket_qua_trac_nghiem WHERE tai_lieu_id = ? AND nguoi_dung_id = ? "
+                "ORDER BY id DESC LIMIT 5",
                 (tl_id, user_id),
             ).fetchall()
     conn.close()
@@ -580,6 +586,7 @@ def trang_chuc_nang(che_do, tieu_de):
         ds=ds,
         tl=tl,
         lich_su_chat=lich_su_chat,
+        lich_su_diem=lich_su_diem,
         ngon_ngu_ho_tro=NGON_NGU_HO_TRO,
     )
 
@@ -690,6 +697,28 @@ def api_tao_trac_nghiem(tai_lieu_id):
     except Exception as e:
         return jsonify(loi=f"FoxPy chưa tạo được đề: {e}"), 500
     return jsonify({"cau_hoi": bo_cau_hoi})
+
+
+@app.route("/api/luu-ket-qua/<int:tai_lieu_id>", methods=["POST"])
+@can_dang_nhap
+def api_luu_ket_qua(tai_lieu_id):
+    du_lieu = request.get_json(silent=True) or {}
+    so_cau_dung = du_lieu.get("so_cau_dung")
+    tong_so_cau = du_lieu.get("tong_so_cau")
+    if not (isinstance(so_cau_dung, int) and isinstance(tong_so_cau, int)
+            and 0 <= so_cau_dung <= tong_so_cau and 1 <= tong_so_cau <= 20):
+        return jsonify(loi="Kết quả không hợp lệ."), 400
+    conn = ket_noi_db()
+    if not conn.execute("SELECT 1 FROM tai_lieu WHERE id = ?", (tai_lieu_id,)).fetchone():
+        conn.close()
+        return jsonify(loi="Không tìm thấy tài liệu."), 404
+    conn.execute(
+        "INSERT INTO ket_qua_trac_nghiem (tai_lieu_id, nguoi_dung_id, so_cau_dung, tong_so_cau) VALUES (?, ?, ?, ?)",
+        (tai_lieu_id, session["user_id"], so_cau_dung, tong_so_cau),
+    )
+    conn.commit()
+    conn.close()
+    return jsonify(ok=True)
 
 
 @app.route("/api/the-ghi-nho/<int:tai_lieu_id>", methods=["POST"])

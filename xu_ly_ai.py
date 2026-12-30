@@ -1,4 +1,5 @@
 import json
+import math
 import os
 import re
 import time
@@ -137,9 +138,55 @@ def tom_tat_tai_lieu(noi_dung, che_do="ngan_gon"):
     return _goi_gemini(prompt)
 
 
+TU_BO_QUA = set(
+    "là gì của và các những có cho trong về được một này đó khi thì với hãy như thế nào "
+    "bao nhiêu tại sao vì nêu cho biết bạn mình tài liệu the is of a an and what".split()
+)
+
+
+def _tach_tu(van_ban):
+    """Tách tiếng và cặp tiếng liền nhau (từ tiếng Việt thường gồm 2 tiếng)."""
+    tieng = re.findall(r"\w+", (van_ban or "").lower())
+    don = [t for t in tieng if t not in TU_BO_QUA and len(t) > 1]
+    doi = [f"{a} {b}" for a, b in zip(tieng, tieng[1:])
+           if a not in TU_BO_QUA or b not in TU_BO_QUA]
+    return don + doi
+
+
+def chon_doan_lien_quan(cau_hoi, cac_doan, so_doan=12):
+    """Tìm trong TOÀN BỘ tài liệu những đoạn liên quan nhất đến câu hỏi."""
+    ds = sorted(cac_doan or [], key=lambda d: d["so_thu_tu"])
+    if len(ds) <= so_doan:
+        return ds
+
+    tap_tu = [set(_tach_tu(d["noi_dung"])) for d in ds]
+    diem = [0.0] * len(ds)
+    for tu in set(_tach_tu(cau_hoi)):
+        vi_tri = [i for i, tap in enumerate(tap_tu) if tu in tap]
+        if vi_tri:
+            trong_so = math.log(1 + len(ds) / len(vi_tri))  # từ càng hiếm càng nặng
+            for i in vi_tri:
+                diem[i] += trong_so
+
+    chon = {0}  # đoạn mở đầu thường nêu chủ đề
+    for i in sorted(range(len(ds)), key=lambda i: -diem[i]):
+        if diem[i] <= 0 or len(chon) >= so_doan:
+            break
+        chon.add(i)
+
+    # Còn chỗ (câu hỏi chung chung) thì lấy thêm các đoạn rải đều khắp tài liệu
+    con_lai = [i for i in range(len(ds)) if i not in chon]
+    thieu = so_doan - len(chon)
+    if thieu > 0:
+        buoc = len(con_lai) / thieu
+        chon.update(con_lai[int((k + 0.5) * buoc)] for k in range(thieu))
+
+    return [ds[i] for i in sorted(chon)]
+
+
 def tra_loi_chatbot(cau_hoi, cac_doan):
     ngu_canh = "\n\n".join(
-        f"[Đoạn {d['so_thu_tu']}] {d['noi_dung']}" for d in (cac_doan or [])[:12]
+        f"[Đoạn {d['so_thu_tu']}] {d['noi_dung']}" for d in chon_doan_lien_quan(cau_hoi, cac_doan)
     )[:16000]
     prompt = (
         "Bạn là trợ lý học tập FoxPy. Trả lời câu hỏi bám sát ngữ cảnh tài liệu bên dưới bằng tiếng Việt. "
