@@ -1,5 +1,7 @@
 # 🦊 FoxPy – Trợ lý học tập AI (AI Study Assistant)
 
+**Học phần:** Đồ án cơ sở 02 — Khoa Công nghệ Thông tin, Trường Đại học Nam Cần Thơ
+
 ## Giới thiệu tổng quan
 **FoxPy** là website trợ lý học tập tích hợp trí tuệ nhân tạo, được xây dựng cho **Đồ án cơ sở 2**.
 
@@ -23,16 +25,18 @@ Khi tự học, sinh viên thường phải đọc nhiều tài liệu dài, kh�
 * **Trường:** Đại học Nam Cần Thơ (DNC)
 
 ## Chức năng chính
-* **Tài khoản:** đăng ký, đăng nhập, đăng xuất, đổi mật khẩu.
-* **Kho tài liệu:** đăng, tìm kiếm, lọc theo thời gian, xem trực tiếp, tải về, xóa tài liệu của mình.
-* **Thảo luận:** bình luận và trả lời theo từng tài liệu, khách được bình luận ẩn danh.
-* **Tóm tắt:** ngắn gọn, chi tiết hoặc gạch đầu dòng.
-* **Hỏi đáp theo tài liệu:** tìm đoạn liên quan (theo từ khóa) trong toàn bộ tài liệu, lưu lịch sử trò chuyện.
-* **Trắc nghiệm:** chọn số câu và độ khó, nộp bài chấm điểm, tạo đề khác, xem lại 5 lần làm gần nhất.
-* **Thẻ ghi nhớ:** tạo bằng AI hoặc nhập tay, lật và trộn thẻ.
-* **Dịch thuật:** dịch đa ngôn ngữ, tự nhận diện ngôn ngữ nguồn.
-* **Tiến độ học tập:** số lần làm bài, tỉ lệ đúng, lần làm tốt nhất, biểu đồ 20 lần gần nhất và thống kê theo tài liệu.
-* **Trợ lý FoxPy AI:** khung trò chuyện ở góc màn hình.
+| Chức năng | Mô tả |
+| --- | --- |
+| Tài khoản | Đăng ký, đăng nhập, đăng xuất, đổi mật khẩu |
+| Kho tài liệu | Đăng, tìm kiếm, lọc theo thời gian, xem trực tiếp, tải về, xóa tài liệu của mình |
+| Thảo luận | Bình luận và trả lời theo từng tài liệu, khách được bình luận ẩn danh |
+| Tóm tắt | Ngắn gọn, chi tiết hoặc gạch đầu dòng |
+| Hỏi đáp theo tài liệu | Tìm đoạn liên quan (theo từ khóa) trong toàn bộ tài liệu, lưu lịch sử trò chuyện |
+| Trắc nghiệm | Chọn số câu và độ khó, nộp bài chấm điểm, tạo đề khác, xem lại 5 lần làm gần nhất |
+| Thẻ ghi nhớ | Tạo bằng AI hoặc nhập tay, lật và trộn thẻ |
+| Dịch thuật | Dịch đa ngôn ngữ, tự nhận diện ngôn ngữ nguồn |
+| Tiến độ học tập | Số lần làm bài, tỉ lệ đúng, biểu đồ 20 lần gần nhất, thống kê theo tài liệu |
+| Trợ lý FoxPy AI | Khung trò chuyện học tập ở góc màn hình |
 
 Các chức năng AI yêu cầu đăng nhập và dùng tài liệu do chính bạn tải lên.
 
@@ -120,8 +124,29 @@ Không có API key, web vẫn chạy, chỉ các chức năng AI không dùng đ
 ## Bảo mật
 Không đưa `cai_dat.env`, API key, `venv/` hoặc `__pycache__/` lên GitHub.
 
-## Hạn chế và hướng phát triển
-* Hỏi đáp chọn đoạn theo từ khóa, chưa tìm kiếm theo ngữ nghĩa.
-* Chưa đọc được PDF dạng ảnh quét (chưa có OCR).
+## Hạn chế
+* Hỏi đáp chọn đoạn theo từ khóa, chưa hiểu theo ngữ nghĩa.
+* Chưa đọc được PDF dạng ảnh quét.
 * Chưa có trang quản trị, giới hạn dung lượng tệp và chống giả mạo yêu cầu (CSRF).
 * Câu trả lời của AI có thể chưa chính xác, cần đối chiếu với tài liệu gốc.
+
+## Hướng phát triển
+* Tìm kiếm theo ngữ nghĩa (embedding) để hỏi đáp chính xác hơn.
+* Nhận dạng chữ (OCR) cho tài liệu ảnh quét, hỗ trợ thêm tệp PowerPoint.
+* Ôn lại các câu đã trả lời sai, nhắc lịch ôn tập.
+* Bổ sung trang quản trị, kiểm duyệt nội dung và tăng cường bảo mật.
+* Dùng cơ sở dữ liệu và nơi lưu tệp bền vững khi triển khai thật.
+* Tối ưu giao diện điện thoại.
+
+## Tài liệu tham khảo
+1. [Flask – Tài liệu chính thức](https://flask.palletsprojects.com/)
+2. [Werkzeug – Bảo mật mật khẩu và tiện ích web](https://werkzeug.palletsprojects.com/)
+3. [Jinja – Bộ máy mẫu giao diện](https://jinja.palletsprojects.com/)
+4. [SQLite – Tài liệu](https://www.sqlite.org/docs.html)
+5. [Google Gemini API](https://ai.google.dev/gemini-api/docs)
+6. [pypdf – Đọc tệp PDF](https://pypdf.readthedocs.io/)
+7. [python-docx – Đọc tệp Word](https://python-docx.readthedocs.io/)
+8. [docx-preview – Hiển thị DOCX trên trình duyệt](https://github.com/VolodymyrBaydalka/docxjs)
+9. [MDN Web Docs – HTML, CSS, JavaScript](https://developer.mozilla.org/)
+10. [Gunicorn – Máy chủ WSGI](https://gunicorn.org/)
+11. [Render – Triển khai ứng dụng Flask](https://render.com/docs/deploy-flask)
