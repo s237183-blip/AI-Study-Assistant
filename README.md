@@ -1,6 +1,16 @@
 # 🦊 FoxPy – Trợ lý học tập AI (AI Study Assistant)
 
-Website giúp sinh viên tự học từ tài liệu PDF, Word, TXT: lưu trữ và chia sẻ tài liệu, tóm tắt, hỏi đáp, làm trắc nghiệm, ôn thẻ ghi nhớ và dịch thuật.
+## Giới thiệu tổng quan
+**FoxPy** là website trợ lý học tập tích hợp trí tuệ nhân tạo, được xây dựng cho **Đồ án cơ sở 2**.
+
+Khi tự học, sinh viên thường phải đọc nhiều tài liệu dài, khó nắm ý chính, thiếu công cụ tự kiểm tra và phải chuyển qua lại giữa nhiều ứng dụng. FoxPy gom các công việc đó vào một nơi: **lưu trữ → đọc hiểu → ôn tập → theo dõi tiến độ**. Người học tải tài liệu PDF, Word hoặc TXT lên, AI (Google Gemini) hỗ trợ tóm tắt, hỏi đáp, tạo đề trắc nghiệm và thẻ ghi nhớ từ chính tài liệu đó.
+
+### Quy trình sử dụng
+1. Đăng ký, đăng nhập.
+2. Tải tài liệu lên kho.
+3. Đọc, tóm tắt, hỏi đáp hoặc dịch nội dung.
+4. Làm trắc nghiệm, ôn thẻ ghi nhớ.
+5. Xem lại bài đã làm và theo dõi tiến độ.
 
 **🔗 Demo:** https://foxpy-study.onrender.com
 
@@ -21,9 +31,16 @@ Website giúp sinh viên tự học từ tài liệu PDF, Word, TXT: lưu trữ 
 * **Trắc nghiệm:** chọn số câu và độ khó, nộp bài chấm điểm, tạo đề khác, xem lại 5 lần làm gần nhất.
 * **Thẻ ghi nhớ:** tạo bằng AI hoặc nhập tay, lật và trộn thẻ.
 * **Dịch thuật:** dịch đa ngôn ngữ, tự nhận diện ngôn ngữ nguồn.
+* **Tiến độ học tập:** số lần làm bài, tỉ lệ đúng, lần làm tốt nhất, biểu đồ 20 lần gần nhất và thống kê theo tài liệu.
 * **Trợ lý FoxPy AI:** khung trò chuyện ở góc màn hình.
 
 Các chức năng AI yêu cầu đăng nhập và dùng tài liệu do chính bạn tải lên.
+
+## Phân quyền
+| Người dùng | Được làm |
+| --- | --- |
+| Khách | Xem, tìm kiếm, tải tài liệu, bình luận ẩn danh |
+| Thành viên | Thêm: đăng, xóa tài liệu của mình, dùng các công cụ AI, xem tiến độ, đổi mật khẩu |
 
 ## Công nghệ
 | Phần | Công nghệ |
@@ -42,6 +59,7 @@ Các chức năng AI yêu cầu đăng nhập và dùng tài liệu do chính b�
 | `xu_ly_tai_lieu.py` | Trích xuất và chia đoạn văn bản |
 | `xu_ly_ai.py` | Gọi Gemini: tóm tắt, hỏi đáp, trắc nghiệm, thẻ, dịch |
 | `tao_bai_mau.py` | Tạo dữ liệu mẫu |
+| `thu_vien.txt` | Danh sách thư viện cần cài |
 | `templates/`, `static/` | Giao diện và hình ảnh |
 | `tai_lieu_tai_len/` | Tệp người dùng tải lên |
 
@@ -85,6 +103,13 @@ Không có API key, web vẫn chạy, chỉ các chức năng AI không dùng đ
 * Lệnh `py` không chạy: thử `python -m venv venv`.
 * PowerShell chặn kích hoạt venv: chạy `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` rồi kích hoạt lại.
 
+## Hướng dẫn dùng nhanh
+1. Vào **Đăng nhập / Đăng ký** và tạo tài khoản (mật khẩu từ 6 ký tự).
+2. Vào **Học tập AI**, chọn tệp rồi bấm **Tải lên & học**.
+3. Chọn **Tóm tắt**, **Hỏi đáp** hoặc **Trắc nghiệm**.
+4. Vào **Thẻ ghi nhớ** hoặc **Dịch thuật** khi cần.
+5. Vào **Tiến độ** để xem kết quả các lần làm bài.
+
 ## Triển khai trên Render
 | Mục | Giá trị |
 | --- | --- |
@@ -94,3 +119,9 @@ Không có API key, web vẫn chạy, chỉ các chức năng AI không dùng đ
 
 ## Bảo mật
 Không đưa `cai_dat.env`, API key, `venv/` hoặc `__pycache__/` lên GitHub.
+
+## Hạn chế và hướng phát triển
+* Hỏi đáp chọn đoạn theo từ khóa, chưa tìm kiếm theo ngữ nghĩa.
+* Chưa đọc được PDF dạng ảnh quét (chưa có OCR).
+* Chưa có trang quản trị, giới hạn dung lượng tệp và chống giả mạo yêu cầu (CSRF).
+* Câu trả lời của AI có thể chưa chính xác, cần đối chiếu với tài liệu gốc.
