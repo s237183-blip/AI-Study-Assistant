@@ -18,6 +18,13 @@ Khi tự học, sinh viên thường phải đọc nhiều tài liệu dài, kh�
 
 > Demo dùng gói miễn phí của Render: lần truy cập đầu có thể chờ khoảng 1 phút. Dữ liệu mới tạo trên web sẽ mất khi máy chủ khởi động lại.
 
+## Tài khoản demo
+| Tên đăng nhập | Mật khẩu |
+| --- | --- |
+| `bngan` | `123456` |
+
+Tài khoản đã có sẵn tài liệu để thử các chức năng AI. Vui lòng không đổi mật khẩu hoặc xóa tài liệu.
+
 ## Thông tin sinh viên
 * **Họ và tên:** Đặng Trần Bích Ngân
 * **MSSV:** 237183
