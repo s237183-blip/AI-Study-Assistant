@@ -190,6 +190,45 @@ def can_dang_nhap(f):
     return boc
 
 
+@app.route("/tien-do")
+@can_dang_nhap
+def trang_tien_do():
+    conn = ket_noi_db()
+    cac_lan = conn.execute(
+        "SELECT kq.so_cau_dung, kq.tong_so_cau, datetime(kq.thoi_gian, '+7 hours') AS luc, "
+        "t.id AS tai_lieu_id, t.tieu_de "
+        "FROM ket_qua_trac_nghiem kq JOIN tai_lieu t ON t.id = kq.tai_lieu_id "
+        "WHERE kq.nguoi_dung_id = ? AND kq.tong_so_cau > 0 ORDER BY kq.id",
+        (session["user_id"],),
+    ).fetchall()
+    conn.close()
+
+    cac_lan = [{**dict(r), "phan_tram": round(100 * r["so_cau_dung"] / r["tong_so_cau"])} for r in cac_lan]
+    so_cau_dung = sum(r["so_cau_dung"] for r in cac_lan)
+    tong_so_cau = sum(r["tong_so_cau"] for r in cac_lan)
+    tong_quan = {
+        "so_lan": len(cac_lan),
+        "so_cau_dung": so_cau_dung,
+        "tong_so_cau": tong_so_cau,
+        "trung_binh": round(100 * so_cau_dung / tong_so_cau) if tong_so_cau else 0,
+        "cao_nhat": max((r["phan_tram"] for r in cac_lan), default=0),
+    }
+
+    nhom = {}
+    for r in cac_lan:
+        t = nhom.setdefault(r["tai_lieu_id"], {"id": r["tai_lieu_id"], "tieu_de": r["tieu_de"],
+                                               "so_lan": 0, "dung": 0, "tong": 0})
+        t["so_lan"] += 1
+        t["dung"] += r["so_cau_dung"]
+        t["tong"] += r["tong_so_cau"]
+        t["luc"] = r["luc"]
+    theo_tai_lieu = sorted(nhom.values(), key=lambda t: t["luc"], reverse=True)
+    for t in theo_tai_lieu:
+        t["phan_tram"] = round(100 * t["dung"] / t["tong"])
+
+    return render_template("tien_do.html", tong_quan=tong_quan, gan_day=cac_lan[-20:], theo_tai_lieu=theo_tai_lieu)
+
+
 @app.route("/")
 def trang_gioi_thieu():
     conn = ket_noi_db()

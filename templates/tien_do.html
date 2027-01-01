@@ -1,0 +1,69 @@
+{% extends "khung_chinh.html" %}
+{% block noi_dung %}
+<style>
+.td { max-width: 1000px; margin: 28px auto; padding: 0 16px; color: #141118; }
+.td h1 { margin: 0 0 4px; }
+.td .mo-ta { color: #5a5263; margin: 0 0 20px; }
+.td-o { background: #fff; border: 1px solid #ece8ef; border-radius: 18px; padding: 18px; margin-bottom: 16px; }
+.td-so { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+.td-so .td-o b { display: block; font-size: 2rem; color: #c3143f; }
+.td-cuon { overflow-x: auto; }
+.td table { width: 100%; border-collapse: collapse; }
+.td th, .td td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #ece8ef; }
+.td svg { display: block; width: 100%; height: auto; }
+</style>
+
+<div class="td">
+    <h1>Tiến độ học tập</h1>
+    <p class="mo-ta">Thống kê từ các lần bạn nộp bài trắc nghiệm.</p>
+
+    {% if not tong_quan.so_lan %}
+        <div class="td-o">
+            Bạn chưa làm bài trắc nghiệm nào.
+            <a href="{{ url_for('trang_trac_nghiem') }}">Tạo đề đầu tiên</a>
+        </div>
+    {% else %}
+        <div class="td-so">
+            <div class="td-o"><b>{{ tong_quan.so_lan }}</b>lần làm bài</div>
+            <div class="td-o"><b>{{ tong_quan.so_cau_dung }}/{{ tong_quan.tong_so_cau }}</b>câu trả lời đúng</div>
+            <div class="td-o"><b>{{ tong_quan.trung_binh }}%</b>tỉ lệ đúng chung</div>
+            <div class="td-o"><b>{{ tong_quan.cao_nhat }}%</b>lần làm tốt nhất</div>
+        </div>
+
+        <div class="td-o">
+            <h3 style="margin-top:0">Tỉ lệ đúng {{ gan_day|length }} lần gần nhất</h3>
+            <svg viewBox="0 0 640 230" role="img" aria-label="Biểu đồ tỉ lệ đúng">
+                {% for muc in [0, 50, 100] %}
+                    <line x1="40" x2="635" y1="{{ 200 - muc * 1.7 }}" y2="{{ 200 - muc * 1.7 }}" stroke="#ece8ef"/>
+                    <text x="34" y="{{ 204 - muc * 1.7 }}" text-anchor="end" font-size="11" fill="#5a5263">{{ muc }}%</text>
+                {% endfor %}
+                {% for kq in gan_day %}
+                    {% set x = 45 + loop.index0 * 29.5 %}
+                    <rect x="{{ x }}" y="{{ 200 - kq.phan_tram * 1.7 }}" width="20" height="{{ kq.phan_tram * 1.7 }}" rx="4" fill="#0f766e">
+                        <title>{{ kq.luc }} – {{ kq.tieu_de }}: {{ kq.so_cau_dung }}/{{ kq.tong_so_cau }}</title>
+                    </rect>
+                    <text x="{{ x + 10 }}" y="{{ 194 - kq.phan_tram * 1.7 }}" text-anchor="middle" font-size="10" fill="#141118">{{ kq.phan_tram }}</text>
+                {% endfor %}
+                <text x="45" y="222" font-size="11" fill="#5a5263">cũ hơn</text>
+                <text x="635" y="222" font-size="11" fill="#5a5263" text-anchor="end">mới hơn →</text>
+            </svg>
+        </div>
+
+        <div class="td-o td-cuon">
+            <h3 style="margin-top:0">Theo từng tài liệu</h3>
+            <table>
+                <tr><th>Tài liệu</th><th>Số lần</th><th>Tỉ lệ đúng</th><th>Lần gần nhất</th><th></th></tr>
+                {% for t in theo_tai_lieu %}
+                    <tr>
+                        <td>{{ t.tieu_de }}</td>
+                        <td>{{ t.so_lan }}</td>
+                        <td>{{ t.phan_tram }}%</td>
+                        <td>{{ t.luc }}</td>
+                        <td><a href="{{ url_for('trang_trac_nghiem', tai_lieu=t.id) }}">Ôn tiếp</a></td>
+                    </tr>
+                {% endfor %}
+            </table>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
